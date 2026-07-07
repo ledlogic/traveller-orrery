@@ -1,0 +1,73 @@
+{
+  "_instructions": "Fill in the fields below and load this file via 'Load system JSON...' in the orrery. Delete this _instructions key when done (or leave it — the engine ignores unknown keys). Every 'id' must be unique across the whole file, including moon ids.",
+
+  "meta": {
+    "title": "SYSTEM NAME HERE \u2014 Traveller Worlds Seed XXXXXXXX",
+    "creditNote": "Orbital periods calculated via Kepler's third law. Distances log-scaled for readability. Primary [CLASS] assumed ~X.XX solar masses."
+  },
+
+  "star": {
+    "name": "Primary [STAR CLASS]",
+    "class": "G8 IV",
+    "mass_solar": 1.0,
+    "color": "#f5c842",
+    "r": 18,
+    "desc": "Short description of the primary star."
+  },
+
+  "bodies": [
+    {
+      "_comment": "One entry per orbiting body. Companion stars (secondary/tertiary) go in this SAME array with type:'star' and a large au value \u2014 the engine will show them as distant markers if beyond view.logMaxAU.",
+      "id": "p0",
+      "name": "Full display name",
+      "shortName": "Short label",
+      "type": "rock",
+      "au": 0.5,
+      "r": 4,
+      "color": "#888888",
+      "uwp": "XXXXXXX-X",
+      "desc": "One-line description shown when clicked.",
+      "mass_earth": null,
+      "diam_km": null,
+      "highlight": false,
+      "moons": [
+        {
+          "id": "moon0",
+          "name": "Moon name",
+          "type": "rock",
+          "km": 100000,
+          "r": 4,
+          "color": "#888888",
+          "uwp": "XXXXXXX-X",
+          "desc": "One-line description.",
+          "highlight": false
+        }
+      ]
+    }
+  ],
+
+  "epoch": {
+    "_comment": "Always used for the Imperial date box, even if calendar is null. imperialDay is day-of-year (1-365) at simulation t=0.",
+    "imperialYear": 1117,
+    "imperialDay": 1
+  },
+
+  "calendar": null,
+
+  "_calendar_example_if_you_want_a_local_calendar": {
+    "enabled": true,
+    "name": "Local Date",
+    "hoursPerDay": 24,
+    "daysPerMonth": 30,
+    "monthsPerYear": 12,
+    "monthNames": ["Month1","Month2","Month3","Month4","Month5","Month6","Month7","Month8","Month9","Month10","Month11","Month12"],
+    "localEpoch": { "year": 1, "month": 1, "day": 1 },
+    "accentMonthPrefix": null
+  },
+
+  "view": {
+    "innerAuLimit": 1.2,
+    "logMinAU": 0.15,
+    "logMaxAU": 25
+  }
+}

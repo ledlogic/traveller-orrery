@@ -1,0 +1,155 @@
+{
+  "meta": {
+    "title": "Gashidda System \u2014 Solomani Rim 1127, Dingir Subsector",
+    "creditNote": "Orbital periods calculated via Kepler's third law. Distances log-scaled for readability. Primary G8 IV subgiant, 2.18 solar masses (per TravellerWiki). Gas giant masses (Size S/U/T) are PLACEHOLDER ESTIMATES \u2014 replace mass_earth below once you have generator-confirmed values."
+  },
+
+  "star": {
+    "name": "Primary G8 IV",
+    "class": "G8 IV",
+    "mass_solar": 2.18,
+    "color": "#fff0c0",
+    "r": 18,
+    "desc": "G8 IV subgiant. 2.18 solar masses, 4300-5300K, luminosity 4.762 (per TravellerWiki astrographics survey)."
+  },
+
+  "bodies": [
+    {
+      "id": "p_rad0",
+      "name": "Rad world",
+      "shortName": "Rad",
+      "type": "rock",
+      "au": 0.19,
+      "r": 4,
+      "color": "#888888",
+      "uwp": "Y742000-0",
+      "desc": "Orbit 0. He Ba Po Tz. Has a ring system at 13,915 km. Avg temp 832\u00b0C."
+    },
+    {
+      "id": "p_worldlet1",
+      "name": "Worldlet",
+      "shortName": "Worldlet",
+      "type": "rock",
+      "au": 0.36,
+      "r": 3,
+      "color": "#888888",
+      "uwp": "F000668-6",
+      "desc": "Orbit 1. As Ni Na. Avg temp 427\u00b0C."
+    },
+    {
+      "id": "gashidda",
+      "name": "Gashidda",
+      "shortName": "Gashidda",
+      "type": "highlight",
+      "au": 2.2,
+      "r": 8,
+      "color": "#4a8fd4",
+      "uwp": "A56A969-E",
+      "highlight": true,
+      "mass_earth": 0.254,
+      "diam_km": 8383,
+      "desc": "Gashidda. Wa Hi Pr Pz. High-population water world (90%+ ocean), 0.65G, TL14, ~9.7 billion natives. Amber Zone \u2014 Third Imperium naval base world, Dingir Subsector. Avg temp -109\u00b0C.",
+      "moons": [
+        {
+          "id": "gashidda_moon",
+          "name": "Y210310-9",
+          "type": "rock",
+          "km": 4191500,
+          "r": 4,
+          "color": "#aaaaaa",
+          "uwp": "Y210310-9",
+          "desc": "Small moon of Gashidda. Lo Sa. Avg temp 3\u00b0C."
+        }
+      ]
+    },
+    {
+      "id": "p_gas_s",
+      "name": "Large Gas Giant (Size S)",
+      "shortName": "Gas S",
+      "type": "gas",
+      "au": 5.6,
+      "r": 10,
+      "color": "#c87d3a",
+      "uwp": "\u2014",
+      "mass_earth": 300,
+      "desc": "Orbit 6. Large Gas Giant, Size S. Ring system at 163,838 km. [mass_earth is a PLACEHOLDER \u2014 confirm from your generator]."
+    },
+    {
+      "id": "p_gas_u",
+      "name": "Large Gas Giant (Size U)",
+      "shortName": "Gas U",
+      "type": "gas",
+      "au": 9.55,
+      "r": 13,
+      "color": "#c87d3a",
+      "uwp": "\u2014",
+      "mass_earth": 700,
+      "desc": "Orbit 7. Large Gas Giant, Size U. Four moons. [mass_earth is a PLACEHOLDER \u2014 confirm from your generator].",
+      "moons": [
+        { "id": "gu_dee", "name": "Dee", "type": "rock", "km": 516403, "r": 4, "color": "#aaccee", "uwp": "Y349002-6", "desc": "Ice world. Fr Lk. Avg temp -204\u00b0C." },
+        { "id": "gu_eff", "name": "Eff", "type": "rock", "km": 774605, "r": 4, "color": "#888888", "uwp": "Y877000-0", "desc": "Rad world. Ba Fr Lk. Avg temp -122\u00b0C." },
+        { "id": "gu_gee", "name": "Gee", "type": "rock", "km": 1032807, "r": 4, "color": "#aaccee", "uwp": "Y410000-4", "desc": "Ice world. Di Lk. Avg temp -151\u00b0C." },
+        { "id": "gu_yu", "name": "Yu", "type": "rock", "km": 51640348, "r": 4, "color": "#aaccee", "uwp": "Y686100-7", "desc": "Ice world. Ga Lo Fr Sa. Avg temp -119\u00b0C." }
+      ]
+    },
+    {
+      "id": "p_gas_t",
+      "name": "Large Gas Giant (Size T)",
+      "shortName": "Gas T",
+      "type": "gas",
+      "au": 22,
+      "r": 15,
+      "color": "#c87d3a",
+      "uwp": "\u2014",
+      "mass_earth": 900,
+      "desc": "Orbit 8. Large Gas Giant, Size T. Two moons. [mass_earth is a PLACEHOLDER \u2014 confirm from your generator].",
+      "moons": [
+        { "id": "gt_arr", "name": "Arr", "type": "rock", "km": 18617436, "r": 4, "color": "#888888", "uwp": "Y832000-0", "desc": "Rad world. Ba Po Fr Sa. Avg temp -186\u00b0C." },
+        { "id": "gt_yu", "name": "Yu", "type": "rock", "km": 37234873, "r": 4, "color": "#aaccee", "uwp": "Y79A026-7", "desc": "Ice world. Wa Fr Sa. Avg temp -207\u00b0C." }
+      ]
+    },
+    {
+      "id": "p_planetoids1",
+      "name": "Planetoids",
+      "shortName": "Planetoids",
+      "type": "rock",
+      "au": 43.5,
+      "r": 5,
+      "color": "#999999",
+      "uwp": "H000576-9",
+      "desc": "Orbit 9. Planetoid belt. As. Avg temp -215\u00b0C."
+    },
+    {
+      "id": "p_ice_outer",
+      "name": "Ice world",
+      "shortName": "Ice",
+      "type": "rock",
+      "au": 73.5,
+      "r": 4,
+      "color": "#aaccee",
+      "uwp": "Y678034-6",
+      "desc": "Orbit 10. Fr. Avg temp -238\u00b0C.",
+      "mass_earth": 1,
+      "moons": [
+        { "id": "big_world", "name": "Big world", "type": "rock", "km": 114638, "r": 5, "color": "#aaaaaa", "uwp": "H320366-9", "desc": "De He Lo Po Lk. Avg temp -229\u00b0C." }
+      ]
+    },
+    {
+      "id": "p_planetoids2",
+      "name": "Planetoids",
+      "shortName": "Planetoids",
+      "type": "rock",
+      "au": 338,
+      "r": 5,
+      "color": "#999999",
+      "uwp": "F000661-5",
+      "desc": "Orbit 12. Planetoid belt. As Ni Na Cy. Avg temp -250\u00b0C."
+    }
+  ],
+
+  "epoch": { "imperialYear": 1116, "imperialDay": 1 },
+
+  "calendar": null,
+
+  "view": { "innerAuLimit": 2.5, "logMinAU": 0.15, "logMaxAU": 45 }
+}

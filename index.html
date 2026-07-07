@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Traveller System Orrery</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #111; color: #ccc; padding: 1.5rem; min-height: 100vh; }
+  h1 { font-size: 18px; font-weight: 500; color: #eee; margin-bottom: 1rem; letter-spacing: 0.05em; }
+  #controls { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  #controls label { font-size: 13px; color: #aaa; }
+  #controls select {
+    font-size: 13px; background: #222; color: #ddd;
+    border: 0.5px solid #444; border-radius: 6px; padding: 4px 8px; cursor: pointer;
+  }
+  #controls input[type=range] { width: 80px; accent-color: #a066cc; }
+  #controls button, #controls label.fileBtn {
+    font-size: 13px; background: transparent; color: #ddd;
+    border: 0.5px solid #555; border-radius: 6px; padding: 4px 12px; cursor: pointer;
+  }
+  #controls button:hover, #controls label.fileBtn:hover { background: #333; }
+  #controls input[type=file] { display: none; }
+  #speedLbl { font-size: 13px; color: #aaa; min-width: 36px; }
+  canvas { display: block; border-radius: 8px; border: 0.5px solid #333; }
+  #info {
+    min-height: 52px; margin: 10px 0;
+    padding: 10px 14px;
+    background: #1e1e1e;
+    border-radius: 8px;
+    border: 0.5px solid #333;
+    font-size: 13px; color: #ccc;
+    line-height: 1.6;
+  }
+  #info .name { font-weight: 500; font-size: 14px; color: #eee; }
+  #info .uwp { font-family: monospace; color: #888; }
+  #info .muted { color: #777; }
+  #legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+  #legend span { font-size: 12px; color: #888; display: flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  #credit { margin-top: 16px; font-size: 11px; color: #444; }
+  #loadErr { font-size: 12px; color: #e08080; margin-top: 6px; display: none; }
+
+  /* ── Light mode ─────────────────────────────────────────────── */
+  @media (prefers-color-scheme: light) {
+    body { background: #f4f4f0; color: #333; }
+    h1 { color: #111; }
+    #controls label { color: #555; }
+    #controls select { background: #fff; color: #222; border-color: #ccc; }
+    #controls button, #controls label.fileBtn { color: #333; border-color: #bbb; }
+    #controls button:hover, #controls label.fileBtn:hover { background: #eee; }
+    #speedLbl { color: #555; }
+    canvas { border-color: #ddd; }
+    #info { background: #fff; border-color: #ddd; color: #333; }
+    #info .name { color: #111; }
+    #info .uwp { color: #888; }
+    #info .muted { color: #999; }
+    #legend span { color: #666; }
+  }
+</style>
+</head>
+<body>
+
+<h1 id="title">Traveller System Orrery</h1>
+
+<div id="controls">
+  <label>View:
+    <select id="viewSel"></select>
+  </label>
+  <label>Speed: <input type="range" id="speed" min="0" max="5" step="1" value="2"></label>
+  <span id="speedLbl">1 day/s</span>
+  <button id="pauseBtn">Pause</button>
+  <label class="fileBtn">Load system JSON…
+    <input type="file" id="sysFile" accept=".json,application/json">
+  </label>
+  <button id="resetBtn">Reset to Dingir example</button>
+</div>
+
+<canvas id="c" width="860" height="520"></canvas>
+<div id="loadErr"></div>
+
+<div id="info">Click any body to see details.</div>
+
+<div id="legend"></div>
+
+<div id="credit"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   SYSTEM DATA SCHEMA
+   ───────────────────────────────────────────────────────────────
+   meta.title / meta.creditNote  — free text for header + footer
+   star   { name, class, mass_solar, color, r, desc }
+   bodies[] — every orbiting body around the primary, in one flat
+              list (planets, gas giants, planetoid belts, AND any
+              companion stars — companions just use type:'star'
+              and a large `au`). Each entry:
+              { id, name, shortName?, type, au, r, color, uwp, desc,
+                mass_earth?, diam_km?, highlight?,
+                moons?: [ { id, name, type, km, r, color, uwp, desc,
+                            highlight? } ] }
+   epoch  { imperialYear, imperialDay }  — always shown, standard
+            Imperial calendar anchor for simulation t=0
+   calendar (optional, set to null to disable the local date box)
+          { enabled, name, hoursPerDay, daysPerMonth, monthsPerYear,
+            monthNames[], localEpoch:{year,month,day}, accentMonthPrefix }
+   view   { innerAuLimit, logMinAU, logMaxAU }
+   ═══════════════════════════════════════════════════════════════ */
+
+const DINGIR_SYSTEM = {
+  meta: {
+    title: 'Dingir System — Traveller Worlds Seed 22222222',
+    creditNote: 'Orbital periods calculated via Kepler\u2019s third law. Distances log-scaled for readability. ' +
+                 'Primary K3 V assumed ~0.78 solar masses. Gas Giant I assumed ~963.4 Earth masses, Gas Giant II ~254 Earth masses.'
+  },
+  star: { name:'Primary K3 V', class:'K3 V', mass_solar:0.78, color:'#f5c842', r:18,
+          desc:'K3 V orange dwarf. ~0.78 solar masses, ~0.3 solar luminosity.' },
+  bodies: [
+    { id:'p0', name:'Rad world', shortName:'Rad', type:'rock', au:0.26, r:4, color:'#888',
+      uwp:'YAB5000-0', desc:'Orbit 0. Tidally locked radiation-blasted rock. Fl Ba Tz.' },
+
+    { id:'p1', name:'Gas Giant I (Size S)', shortName:'Gas I', type:'gas', au:0.46, r:11, color:'#c87d3a',
+      uwp:'\u2014', mass_earth:963.422,
+      desc:'Orbit 1. Large Gas Giant, Size S. Host of Dingir and three other moons.',
+      moons: [
+        { id:'bee', name:'Bee', type:'rock', km:163914, r:4, color:'#888', uwp:'Y256123-6',
+          desc:'Inner moon of Gas Giant I. Cold. Lo Lk.' },
+        { id:'dee', name:'Dee', type:'rock', km:327828, r:5, color:'#888', uwp:'F4239DA-9',
+          desc:'Hospitable moon. Hi Na In Po Lk. Avg temp \u22125\u00b0C.' },
+        { id:'pee', name:'Pee', type:'rock', km:8195705, r:4, color:'#aaa', uwp:'Y341021-6',
+          desc:'Storm world. He Po Sa. Avg temp 59\u00b0C.' },
+        { id:'dingir', name:'Dingir', type:'highlight', km:4067178, r:8, color:'#a066cc', uwp:'AA89A9-F',
+          highlight:true,
+          desc:'Dingir. Ocean world, 1.42G, 1.719 Earth masses, TL F. Population billions. Solomani Rim 1925. Hi Sa.' },
+      ]
+    },
+
+    { id:'p2', name:'Gas Giant II (Size N)', shortName:'Gas II', type:'gas', au:0.7, r:8, color:'#b06020',
+      uwp:'\u2014', mass_earth:254,
+      desc:'Orbit 2. Small Gas Giant, Size N. Four moons including an inferno world.',
+      moons: [
+        { id:'aitch', name:'Aitch', type:'rock', km:402470, r:3, color:'#888', uwp:'F99A6A8-7',
+          desc:'Moon of Gas Giant II. Wa Ni Lk. Avg temp \u2212126\u00b0C.' },
+        { id:'eye', name:'Eye', type:'rock', km:804940, r:3, color:'#888', uwp:'Y425000-0',
+          desc:'Rad world. Ba Lk. Avg temp \u221263\u00b0C.' },
+        { id:'jay', name:'Jay', type:'rock', km:1207409, r:3, color:'#888', uwp:'H67A787-7',
+          desc:'Hospitable moon. Wa Pi Lk. Avg temp \u221289\u00b0C.' },
+        { id:'tee', name:'Tee', type:'inferno', km:12074094, r:4, color:'#cc4030', uwp:'YBB0000-0',
+          desc:'Inferno world. He Ba Sa. Avg temp 0\u00b0C (runaway greenhouse).' },
+      ]
+    },
+
+    { id:'p3', name:'Worldlet', shortName:'Worldlet', type:'rock', au:0.97, r:3, color:'#888',
+      uwp:'H110511-7', desc:'Orbit 3. Worldlet with ring system. Ni.' },
+
+    { id:'p7', name:'Ice world', shortName:'Ice', type:'rock', au:9.55, r:4, color:'#aaccee',
+      uwp:'Y68A000-5', desc:'Orbit 7. Ice world. Ring system. Wa Di Fr.' },
+
+    { id:'p8', name:'Gas Giant III (Size R)', shortName:'Gas III', type:'gas', au:22, r:13, color:'#c87d3a',
+      uwp:'\u2014', desc:'Orbit 8. Large Gas Giant, Size R. Ring system.' },
+
+    { id:'sec9', name:'Secondary K5 V', shortName:'K5 V', type:'star', au:43.5, r:9, color:'#f5a020',
+      uwp:'\u2014', desc:'Orbit 9. Secondary star system (K5 V) at 43.5 AU. Has its own planets including a habitable F440755-7.' },
+
+    { id:'sec17', name:'Tertiary M2 V', shortName:'M2 V', type:'star', au:9800, r:6, color:'#ff6040',
+      uwp:'\u2014', desc:'Orbit 17. Distant red dwarf companion at 9800 AU.' },
+  ],
+  epoch: { imperialYear:1117, imperialDay:47 },
+  calendar: {
+    enabled: true,
+    name: 'Dingir Local Date',
+    hoursPerDay: 48,
+    daysPerMonth: 15.22,
+    monthsPerYear: 24,
+    monthNames: [
+      'Pale Waking','Sproutanu','Bloomanu','Warmanu','Brightanu','Fullanu',
+      'Pale Turning','Drainanu','Fadeanu','Goldanu','Deepanu','Coldanu',
+      'Velaranu','Darkanu','Stillanu','Frostanu','Greyanu','Paleanu',
+      'Pale Resting','Stirranu','Thawanu','Meltanu','Riseanu','Pale Wending'
+    ],
+    localEpoch: { year:57, month:13, day:6 },  // scenario start, relative to D0 = Y1002
+    accentMonthPrefix: 'Pale'
+  },
+  view: { innerAuLimit: 1.1, logMinAU: 0.15, logMaxAU: 25 }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   ENGINE — orbital mechanics and rendering (system-agnostic)
+   ═══════════════════════════════════════════════════════════════ */
+
+const canvas = document.getElementById('c');
+const ctx    = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+
+let SYSTEM = null;
+let periods = {};
+let bodyById = {};
+let moonHosts = [];
+
+/* Kepler period helpers */
+function keplerPeriodAU(sma_au, starMass_solar) {
+  return Math.sqrt(Math.pow(sma_au, 3) / starMass_solar); // years
+}
+function keplerPeriodMoon(sma_km, planetMass_earth) {
+  const G = 6.674e-11, ME = 5.972e24;
+  const r = sma_km * 1000;
+  const GM = G * ME * (planetMass_earth || 100); // fallback mass if unknown
+  const sec = 2 * Math.PI * Math.sqrt(r * r * r / GM);
+  return sec / (365.25 * 24 * 3600); // years
+}
+
+function computeDerived() {
+  periods = {};
+  bodyById = {};
+  moonHosts = [];
+  SYSTEM.bodies.forEach(b => {
+    bodyById[b.id] = b;
+    if (b.au > 0) periods[b.id] = keplerPeriodAU(b.au, SYSTEM.star.mass_solar);
+    if (b.moons && b.moons.length) {
+      moonHosts.push(b);
+      b.moons.forEach(m => {
+        bodyById[m.id] = m;
+        periods[m.id] = keplerPeriodMoon(m.km, b.mass_earth);
+      });
+    }
+  });
+}
+
+/* ── Local + Imperial calendar (generalized) ── */
+function getImperialDate(tStdYears) {
+  const EPOCH_IMP_YEAR = SYSTEM.epoch.imperialYear;
+  const EPOCH_IMP_DAY  = SYSTEM.epoch.imperialDay;
+  const totalImpDays = EPOCH_IMP_DAY + tStdYears * 365.25;
+  const yearOffset = Math.floor(totalImpDays / 365);
+  const dayOfYear  = Math.floor(totalImpDays % 365) + 1;
+  const fracDay    = totalImpDays % 1;
+  const hour   = Math.floor(fracDay * 24);
+  const minute = Math.floor((fracDay * 24 - hour) * 60);
+  return { year: EPOCH_IMP_YEAR + yearOffset, dayOfYear, hour, minute };
+}
+
+function getLocalDate(tStdYears) {
+  const cal = SYSTEM.calendar;
+  const daysPerYear = cal.monthsPerYear * cal.daysPerMonth;
+  const impHoursElapsed = tStdYears * 365.25 * 24;
+  const localDaysElapsed = impHoursElapsed / cal.hoursPerDay;
+
+  const epochDays = cal.localEpoch.year * daysPerYear
+                   + (cal.localEpoch.month - 1) * cal.daysPerMonth
+                   + (cal.localEpoch.day - 1);
+
+  const totalDays = epochDays + localDaysElapsed;
+  const yearNum   = Math.floor(totalDays / daysPerYear);
+  const dayOfYear = totalDays % daysPerYear;
+  const monthIdx  = Math.floor(dayOfYear / cal.daysPerMonth);
+  const dayOfMonth = Math.floor(dayOfYear % cal.daysPerMonth) + 1;
+
+  const fracDay = dayOfYear - Math.floor(dayOfYear);
+  const hour = Math.floor(fracDay * cal.hoursPerDay);
+  const minute = Math.floor((fracDay * cal.hoursPerDay - hour) * 60);
+
+  const monthName = cal.monthNames[Math.min(monthIdx, cal.monthNames.length - 1)];
+  return {
+    year: yearNum, monthNum: monthIdx + 1, monthName,
+    day: dayOfMonth, hour, minute,
+    dayOfYear: Math.floor(dayOfYear) + 1,
+    daysPerYear: Math.round(daysPerYear),
+    daysPerMonth: cal.daysPerMonth
+  };
+}
+
+function drawImperialDate(canvasW) {
+  const dark = isDark();
+  const imp  = getImperialDate(t);
+  const bgFill = dark ? 'rgba(18,25,22,0.88)' : 'rgba(235,245,240,0.93)';
+  const border = dark ? 'rgba(60,160,100,0.55)' : 'rgba(30,120,70,0.45)';
+  const clrHdr  = dark ? '#70d090' : '#1a6040';
+  const clrMain = dark ? '#c0f0d8' : '#0a2820';
+  const clrSub  = dark ? '#508060' : '#407060';
+
+  const hasLocal = SYSTEM.calendar && SYSTEM.calendar.enabled;
+  const localBW = 220;
+  const bw = 175, bh = 90;
+  const bx = hasLocal ? (canvasW - localBW - 12 - bw - 8) : (canvasW - bw - 12);
+  const by = 12;
+
+  ctx.save();
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 8); else ctx.rect(bx, by, bw, bh);
+  ctx.fillStyle = bgFill; ctx.fill();
+  ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.stroke();
+
+  ctx.fillStyle = clrHdr;
+  ctx.font = '500 10px system-ui,sans-serif';
+  ctx.fillText('IMPERIAL DATE', bx + 10, by + 16);
+
+  ctx.fillStyle = clrMain;
+  ctx.font = 'bold 18px system-ui,sans-serif';
+  ctx.fillText('Y' + imp.year, bx + 10, by + 37);
+
+  ctx.font = '500 13px system-ui,sans-serif';
+  ctx.fillText('Day ' + String(imp.dayOfYear).padStart(3, '0') + ' of 365', bx + 10, by + 55);
+
+  ctx.font = '13px system-ui,sans-serif';
+  const hh = String(imp.hour).padStart(2,'0'), mm = String(imp.minute).padStart(2,'0');
+  ctx.fillText(hh + ':' + mm + ' standard', bx + 10, by + 71);
+
+  ctx.fillStyle = clrSub;
+  ctx.font = '10px system-ui,sans-serif';
+  ctx.fillText('Y' + imp.year + '.' + String(imp.dayOfYear).padStart(3,'0'), bx + 10, by + 83);
+  ctx.restore();
+}
+
+function drawCalendar(canvasW) {
+  if (!SYSTEM.calendar || !SYSTEM.calendar.enabled) return;
+  const cal = SYSTEM.calendar;
+  const dark = isDark();
+  const date = getLocalDate(t);
+  const bgFill = dark ? 'rgba(20,18,30,0.88)' : 'rgba(240,238,255,0.93)';
+  const border = dark ? 'rgba(160,102,204,0.55)' : 'rgba(120,70,180,0.45)';
+  const clrHdr  = dark ? '#c8a0f0' : '#6030a0';
+  const clrMain = dark ? '#e8e0ff' : '#1a1040';
+  const clrSub  = dark ? '#9080b0' : '#7060a0';
+  const accent = cal.accentMonthPrefix && date.monthName.startsWith(cal.accentMonthPrefix);
+  const clrAcct = accent ? (dark ? '#f0c040' : '#b07000') : clrMain;
+
+  const bw = 220, bh = 90, bx = canvasW - bw - 12, by = 12;
+  ctx.save();
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 8); else ctx.rect(bx, by, bw, bh);
+  ctx.fillStyle = bgFill; ctx.fill();
+  ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.stroke();
+
+  ctx.fillStyle = clrHdr;
+  ctx.font = '500 10px system-ui,sans-serif';
+  ctx.fillText((cal.name || 'LOCAL DATE').toUpperCase(), bx + 10, by + 16);
+
+  ctx.fillStyle = clrMain;
+  ctx.font = 'bold 18px system-ui,sans-serif';
+  ctx.fillText('Y' + date.year, bx + 10, by + 37);
+
+  ctx.fillStyle = clrAcct;
+  ctx.font = '500 13px system-ui,sans-serif';
+  ctx.fillText('Month ' + date.monthNum + ' \u2014 ' + date.monthName, bx + 10, by + 55);
+
+  ctx.fillStyle = clrMain;
+  ctx.font = '13px system-ui,sans-serif';
+  ctx.fillText('Day ' + date.day + ' of ' + Math.round(date.daysPerMonth), bx + 10, by + 71);
+
+  ctx.fillStyle = clrSub;
+  ctx.font = '10px system-ui,sans-serif';
+  const hh = String(date.hour).padStart(2,'0'), mm = String(date.minute).padStart(2,'0');
+  ctx.fillText(hh + ':' + mm + ' local  \u00b7  Day ' + date.dayOfYear + ' of ' + date.daysPerYear, bx + 10, by + 83);
+  ctx.restore();
+}
+
+/* State */
+let view = 'system';
+let paused = false;
+let t = 0;
+let lastTs = null;
+const SPEEDS = [0, 0.000274, 0.002738, 0.02738, 0.1369, 0.5476];
+let speedIdx = 2;
+let bodyPositions = [];
+
+function isDark() { return window.matchMedia('(prefers-color-scheme: dark)').matches; }
+
+function logMap(val, minV, maxV, minPx, maxPx) {
+  const lMin = Math.log(minV + 0.001), lMax = Math.log(maxV + 0.001), lVal = Math.log(val + 0.001);
+  return minPx + (lVal - lMin) / (lMax - lMin) * (maxPx - minPx);
+}
+
+function registerBody(id, x, y, r, data) {
+  bodyPositions.push({ id, x, y, r: r + 5, data });
+}
+
+function drawBody(x, y, r, color, label, labelColor, bold) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  if (label) {
+    ctx.fillStyle = labelColor;
+    ctx.font = (bold ? '500 ' : '') + '11px system-ui';
+    ctx.fillText(label, x + r + 3, y + 4);
+  }
+}
+
+function drawOrbit(cx, cy, r, color, lineWidth) {
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth || 0.5;
+  ctx.stroke();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   VIEW 1 — Full system, log scale
+   ═══════════════════════════════════════════════════════════════ */
+function drawSystemView(tY) {
+  const dark = isDark();
+  const bg = dark ? '#111' : '#f4f4f0';
+  const orbitClr = dark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
+  const textClr  = dark ? '#bbb' : '#444';
+  const mutedClr = dark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)';
+  const v = SYSTEM.view;
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  bodyPositions = [];
+
+  const cx = W * 0.13, cy = H / 2;
+  const minPx = cx + 22, maxPx = W - 14;
+  const beyondRange = [];
+
+  SYSTEM.bodies.forEach(b => {
+    if (b.au === 0) return;
+    if (b.au > v.logMaxAU) beyondRange.push(b);
+    const displayAU = Math.min(b.au, v.logMaxAU);
+    const orbitR = logMap(displayAU, v.logMinAU, v.logMaxAU, minPx, maxPx) - cx;
+
+    drawOrbit(cx, cy, orbitR, orbitClr);
+
+    const angle = (tY / periods[b.id]) * Math.PI * 2;
+    const bx = cx + orbitR * Math.cos(angle);
+    const by = cy + orbitR * Math.sin(angle);
+
+    const shortName = b.shortName || b.name.split(' ')[0];
+    const showLabel = b.au <= (v.innerAuLimit + 0.1) || b.type === 'star';
+    drawBody(bx, by, b.r, b.color, showLabel ? shortName : '', textClr, false);
+    registerBody(b.id, bx, by, b.r, b);
+
+    if (b.moons && b.moons.length) {
+      const maxMoonR = 28, minMoonR = b.r + 4;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(bx, by, maxMoonR + 4, 0, Math.PI * 2);
+      ctx.clip();
+      b.moons.forEach((m, i) => {
+        const frac = (i + 1) / (b.moons.length + 1);
+        const mOff = minMoonR + frac * (maxMoonR - minMoonR);
+        const mAngle = (tY / periods[m.id]) * Math.PI * 2 + i * 0.9;
+        const mx = bx + mOff * Math.cos(mAngle), my = by + mOff * Math.sin(mAngle);
+        drawOrbit(bx, by, mOff, dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)');
+        drawBody(mx, my, 2.5, m.color, '', '', false);
+        registerBody(m.id, mx, my, 2.5, m);
+      });
+      ctx.restore();
+    }
+  });
+
+  drawBody(cx, cy, SYSTEM.star.r, SYSTEM.star.color, SYSTEM.star.class, textClr, false);
+  registerBody('star', cx, cy, SYSTEM.star.r, { name: SYSTEM.star.name, uwp:'\u2014', desc: SYSTEM.star.desc });
+
+  ctx.fillStyle = mutedClr;
+  ctx.font = '10px system-ui';
+  const axisSteps = [v.logMinAU, v.logMinAU*3, v.logMinAU*10, v.logMaxAU*0.1, v.logMaxAU*0.5, v.logMaxAU]
+    .filter((v2,i,arr)=>arr.indexOf(v2)===i);
+  axisSteps.forEach(val => {
+    const px = logMap(val, v.logMinAU, v.logMaxAU, minPx, maxPx);
+    ctx.fillText((val >= 1 ? Math.round(val) : val.toFixed(2)) + ' AU', px - 10, H - 6);
+  });
+
+  if (beyondRange.length) {
+    const txt = beyondRange.map(b => (b.shortName||b.name) + ' (' + b.au + ' AU)').join(' / ');
+    ctx.fillText(txt + ' beyond chart range \u2192', cx + 20, 16);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   VIEW 2 — Inner system, linear scale
+   ═══════════════════════════════════════════════════════════════ */
+function drawInnerView(tY) {
+  const dark = isDark();
+  const bg = dark ? '#111' : '#f4f4f0';
+  const orbitClr = dark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.09)';
+  const textClr = dark ? '#bbb' : '#444';
+  const v = SYSTEM.view;
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  bodyPositions = [];
+
+  const cx = W / 2, cy = H / 2;
+  const SCALE = (Math.min(W, H) * 0.42) / v.innerAuLimit;
+  const inner = SYSTEM.bodies.filter(b => b.au > 0 && b.au <= v.innerAuLimit);
+
+  inner.forEach(b => {
+    const orbitR = b.au * SCALE;
+    drawOrbit(cx, cy, orbitR, orbitClr);
+
+    const angle = (tY / periods[b.id]) * Math.PI * 2;
+    const bx = cx + orbitR * Math.cos(angle), by = cy + orbitR * Math.sin(angle);
+    const shortName = b.shortName || b.name.split(' ')[0];
+
+    drawBody(bx, by, b.r, b.color, shortName, textClr, false);
+    registerBody(b.id, bx, by, b.r, b);
+
+    if (b.moons && b.moons.length) {
+      const kms = b.moons.map(m => m.km);
+      const logMin = Math.log(Math.min(...kms));
+      const logMax = Math.log(Math.max(...kms) * 1.3);
+      const distToStar = Math.sqrt((bx - cx) * (bx - cx) + (by - cy) * (by - cy));
+      const maxMoonPx = Math.min(distToStar * 0.55, 75);
+      const minMoonPx = b.r + 8;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(bx, by, maxMoonPx + 6, 0, Math.PI * 2);
+      ctx.clip();
+      b.moons.forEach((m, i) => {
+        const logV = Math.log(m.km);
+        const frac = (logV - logMin) / (logMax - logMin || 1);
+        const moonR = minMoonPx + frac * (maxMoonPx - minMoonPx);
+        const mAngle = (tY / periods[m.id]) * Math.PI * 2 + i * 1.1;
+        const mx = bx + moonR * Math.cos(mAngle), my = by + moonR * Math.sin(mAngle);
+
+        drawOrbit(bx, by, moonR, m.highlight
+          ? (dark ? 'rgba(160,102,204,0.35)' : 'rgba(140,80,200,0.25)')
+          : orbitClr, m.highlight ? 1 : 0.5);
+
+        drawBody(mx, my, m.r * 0.75, m.color, m.name, m.highlight ? '#a066cc' : textClr, !!m.highlight);
+        registerBody(m.id, mx, my, m.r * 0.75, m);
+      });
+      ctx.restore();
+    }
+  });
+
+  drawBody(cx, cy, SYSTEM.star.r, SYSTEM.star.color, '', textClr, false);
+  ctx.fillStyle = textClr;
+  ctx.font = '11px system-ui';
+  ctx.fillText(SYSTEM.star.class, cx - 12, cy + 30);
+  registerBody('star', cx, cy, SYSTEM.star.r, { name: SYSTEM.star.name, uwp:'\u2014', desc: SYSTEM.star.desc });
+
+  ctx.fillStyle = dark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.18)';
+  ctx.font = '10px system-ui';
+  [0.25, 0.5, 0.75, 1.0].forEach(f => {
+    const val = f * v.innerAuLimit;
+    ctx.fillText(val.toFixed(2) + ' AU', cx + val * SCALE - 12, cy - 4);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   VIEW 3 — Moon detail view for a chosen host body
+   ═══════════════════════════════════════════════════════════════ */
+function drawMoonView(hostId, tY) {
+  const host = bodyById[hostId];
+  if (!host || !host.moons) return;
+  const dark = isDark();
+  const bg = dark ? '#111' : '#f4f4f0';
+  const orbitClr = dark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.09)';
+  const textClr = dark ? '#bbb' : '#444';
+  const monoClr = dark ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.25)';
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  bodyPositions = [];
+
+  const cx = W / 2, cy = H / 2;
+  const maxR = Math.min(W, H) * 0.44;
+  const kms = host.moons.map(m => m.km);
+  const logMin = Math.log(Math.min(...kms));
+  const logMax = Math.log(Math.max(...kms) * 1.25);
+
+  host.moons.forEach((m, i) => {
+    const logV = Math.log(m.km);
+    const orbitR = 30 + ((logV - logMin) / (logMax - logMin || 1)) * (maxR - 30);
+    const mAngle = (tY / periods[m.id]) * Math.PI * 2 + i * 1.2;
+    const mx = cx + orbitR * Math.cos(mAngle), my = cy + orbitR * Math.sin(mAngle);
+
+    drawOrbit(cx, cy, orbitR, m.highlight
+      ? (dark ? 'rgba(160,102,204,0.4)' : 'rgba(140,80,200,0.25)')
+      : orbitClr, m.highlight ? 1.2 : 0.7);
+
+    drawBody(mx, my, m.r, m.color, m.name + (m.highlight ? ' \u2605' : ''),
+      m.highlight ? '#a066cc' : textClr, !!m.highlight);
+    registerBody(m.id, mx, my, m.r, m);
+
+    ctx.fillStyle = monoClr;
+    ctx.font = '10px monospace';
+    ctx.fillText(m.km.toLocaleString() + ' km', cx + orbitR + 3, cy + 3);
+  });
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+  ctx.fillStyle = host.color;
+  ctx.fill();
+  ctx.fillStyle = textClr;
+  ctx.font = '12px system-ui';
+  ctx.fillText(host.name, cx - host.name.length * 3, cy + 36);
+  registerBody(host.id, cx, cy, 22, host);
+
+  ctx.fillStyle = monoClr;
+  ctx.font = '10px system-ui';
+  ctx.fillText('Orbital distances log-scaled  \u00b7  Click a moon for details', 10, 16);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INTERACTION
+   ═══════════════════════════════════════════════════════════════ */
+canvas.addEventListener('click', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (W / rect.width);
+  const my = (e.clientY - rect.top) * (H / rect.height);
+  for (let i = bodyPositions.length - 1; i >= 0; i--) {
+    const b = bodyPositions[i];
+    const dx = mx - b.x, dy = my - b.y;
+    if (dx*dx + dy*dy < b.r * b.r) {
+      const dist = b.data.au ? b.data.au + ' AU from primary'
+                 : b.data.km ? b.data.km.toLocaleString() + ' km from parent'
+                 : '';
+      const period = periods[b.id]
+        ? (periods[b.id] < 0.01 ? (periods[b.id]*365.25).toFixed(2)+' days' : periods[b.id].toFixed(3)+' years')
+        : '';
+      document.getElementById('info').innerHTML =
+        `<span class="name">${b.data.name}</span> &nbsp;<span class="uwp">${b.data.uwp||''}</span><br>`
+        + `<span class="muted">${b.data.desc||''}</span>`
+        + (dist ? `&nbsp;\u00b7&nbsp;<span class="muted">${dist}</span>` : '')
+        + (period ? `&nbsp;\u00b7&nbsp;<span class="muted">Period: ${period}</span>` : '');
+      return;
+    }
+  }
+});
+
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (W / rect.width);
+  const my = (e.clientY - rect.top) * (H / rect.height);
+  let hit = false;
+  for (const b of bodyPositions) {
+    const dx = mx - b.x, dy = my - b.y;
+    if (dx*dx + dy*dy < b.r * b.r) { hit = true; break; }
+  }
+  canvas.style.cursor = hit ? 'pointer' : 'default';
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   SYSTEM LOADING / UI WIRING
+   ═══════════════════════════════════════════════════════════════ */
+function addOption(sel, value, label) {
+  const opt = document.createElement('option');
+  opt.value = value; opt.textContent = label;
+  sel.appendChild(opt);
+}
+
+function buildViewOptions() {
+  const sel = document.getElementById('viewSel');
+  sel.innerHTML = '';
+  addOption(sel, 'system', 'Full system (log scale)');
+  addOption(sel, 'inner', 'Inner system (0\u2013' + SYSTEM.view.innerAuLimit + ' AU)');
+  moonHosts.forEach(b => addOption(sel, 'moons:' + b.id, b.name + ' moons'));
+  view = 'system';
+  sel.value = 'system';
+}
+
+const TYPE_LABELS = {
+  star: 'Star', gas: 'Gas giant', rock: 'Rock / rad / ice',
+  inferno: 'Inferno', highlight: 'Featured world', ocean: 'Ocean / hospitable'
+};
+function buildLegend() {
+  const seen = new Set();
+  const el = document.getElementById('legend');
+  el.innerHTML = '';
+  const add = (color, label) => {
+    const key = color + '|' + label;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const span = document.createElement('span');
+    span.innerHTML = `<span class="dot" style="background:${color}"></span>${label}`;
+    el.appendChild(span);
+  };
+  add(SYSTEM.star.color, 'Star');
+  SYSTEM.bodies.forEach(b => {
+    add(b.color, TYPE_LABELS[b.type] || b.type);
+    (b.moons||[]).forEach(m => add(m.color, m.highlight ? 'Featured world' : (TYPE_LABELS[m.type] || m.type)));
+  });
+}
+
+function initSystem(data) {
+  SYSTEM = data;
+  computeDerived();
+  buildViewOptions();
+  buildLegend();
+  document.getElementById('title').textContent = SYSTEM.meta.title;
+  document.getElementById('pageTitle').textContent = SYSTEM.meta.title;
+  document.getElementById('credit').textContent = SYSTEM.meta.creditNote || '';
+  document.getElementById('loadErr').style.display = 'none';
+  t = 0;
+}
+
+document.getElementById('viewSel').addEventListener('change', e => { view = e.target.value; });
+document.getElementById('speed').addEventListener('input', e => {
+  speedIdx = +e.target.value;
+  const labels = ['Paused','1 hr/s','1 day/s','10 day/s','50 day/s','200 day/s'];
+  document.getElementById('speedLbl').textContent = labels[speedIdx];
+});
+document.getElementById('pauseBtn').addEventListener('click', () => {
+  paused = !paused;
+  document.getElementById('pauseBtn').textContent = paused ? 'Play' : 'Pause';
+});
+document.getElementById('resetBtn').addEventListener('click', () => initSystem(DINGIR_SYSTEM));
+document.getElementById('sysFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data.star || !data.bodies) throw new Error('Missing "star" or "bodies" — see system-template.json');
+      initSystem(data);
+    } catch (err) {
+      const box = document.getElementById('loadErr');
+      box.textContent = 'Could not load system: ' + err.message;
+      box.style.display = 'block';
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   ANIMATION LOOP
+   ═══════════════════════════════════════════════════════════════ */
+function draw(tY) {
+  if (view === 'system') drawSystemView(tY);
+  else if (view === 'inner') drawInnerView(tY);
+  else if (view.startsWith('moons:')) drawMoonView(view.slice(6), tY);
+  drawCalendar(W);
+  drawImperialDate(W);
+}
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  if (!paused) t += dt * SPEEDS[speedIdx];
+  draw(t);
+  requestAnimationFrame(loop);
+}
+
+initSystem(DINGIR_SYSTEM);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
