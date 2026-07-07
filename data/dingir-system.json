@@ -1,0 +1,239 @@
+{
+  "meta": {
+    "title": "Dingir System — Traveller Worlds Seed 22222222",
+    "creditNote": "Orbital periods calculated via Kepler’s third law. Distances log-scaled for readability. Primary K3 V assumed ~0.78 solar masses. Gas Giant I assumed ~963.4 Earth masses, Gas Giant II ~254 Earth masses."
+  },
+  "star": {
+    "name": "Primary K3 V",
+    "class": "K3 V",
+    "mass_solar": 0.78,
+    "color": "#f5c842",
+    "r": 18,
+    "desc": "K3 V orange dwarf. ~0.78 solar masses, ~0.3 solar luminosity."
+  },
+  "bodies": [
+    {
+      "id": "p0",
+      "name": "Rad world",
+      "shortName": "Rad",
+      "type": "rock",
+      "au": 0.26,
+      "r": 4,
+      "color": "#888",
+      "uwp": "YAB5000-0",
+      "desc": "Orbit 0. Tidally locked radiation-blasted rock. Fl Ba Tz."
+    },
+    {
+      "id": "p1",
+      "name": "Gas Giant I (Size S)",
+      "shortName": "Gas I",
+      "type": "gas",
+      "au": 0.46,
+      "r": 11,
+      "color": "#c87d3a",
+      "uwp": "—",
+      "mass_earth": 963.422,
+      "desc": "Orbit 1. Large Gas Giant, Size S. Host of Dingir and three other moons.",
+      "moons": [
+        {
+          "id": "bee",
+          "name": "Bee",
+          "type": "rock",
+          "km": 163914,
+          "r": 4,
+          "color": "#888",
+          "uwp": "Y256123-6",
+          "desc": "Inner moon of Gas Giant I. Cold. Lo Lk."
+        },
+        {
+          "id": "dee",
+          "name": "Dee",
+          "type": "rock",
+          "km": 327828,
+          "r": 5,
+          "color": "#888",
+          "uwp": "F4239DA-9",
+          "desc": "Hospitable moon. Hi Na In Po Lk. Avg temp −5°C."
+        },
+        {
+          "id": "pee",
+          "name": "Pee",
+          "type": "rock",
+          "km": 8195705,
+          "r": 4,
+          "color": "#aaa",
+          "uwp": "Y341021-6",
+          "desc": "Storm world. He Po Sa. Avg temp 59°C."
+        },
+        {
+          "id": "dingir",
+          "name": "Dingir",
+          "type": "highlight",
+          "km": 4067178,
+          "r": 8,
+          "color": "#a066cc",
+          "uwp": "AA89A9-F",
+          "highlight": true,
+          "desc": "Dingir. Ocean world, 1.42G, 1.719 Earth masses, TL F. Population billions. Solomani Rim 1925. Hi Sa."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "Gas Giant II (Size N)",
+      "shortName": "Gas II",
+      "type": "gas",
+      "au": 0.7,
+      "r": 8,
+      "color": "#b06020",
+      "uwp": "—",
+      "mass_earth": 254,
+      "desc": "Orbit 2. Small Gas Giant, Size N. Four moons including an inferno world.",
+      "moons": [
+        {
+          "id": "aitch",
+          "name": "Aitch",
+          "type": "rock",
+          "km": 402470,
+          "r": 3,
+          "color": "#888",
+          "uwp": "F99A6A8-7",
+          "desc": "Moon of Gas Giant II. Wa Ni Lk. Avg temp −126°C."
+        },
+        {
+          "id": "eye",
+          "name": "Eye",
+          "type": "rock",
+          "km": 804940,
+          "r": 3,
+          "color": "#888",
+          "uwp": "Y425000-0",
+          "desc": "Rad world. Ba Lk. Avg temp −63°C."
+        },
+        {
+          "id": "jay",
+          "name": "Jay",
+          "type": "rock",
+          "km": 1207409,
+          "r": 3,
+          "color": "#888",
+          "uwp": "H67A787-7",
+          "desc": "Hospitable moon. Wa Pi Lk. Avg temp −89°C."
+        },
+        {
+          "id": "tee",
+          "name": "Tee",
+          "type": "inferno",
+          "km": 12074094,
+          "r": 4,
+          "color": "#cc4030",
+          "uwp": "YBB0000-0",
+          "desc": "Inferno world. He Ba Sa. Avg temp 0°C (runaway greenhouse)."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "Worldlet",
+      "shortName": "Worldlet",
+      "type": "rock",
+      "au": 0.97,
+      "r": 3,
+      "color": "#888",
+      "uwp": "H110511-7",
+      "desc": "Orbit 3. Worldlet with ring system. Ni."
+    },
+    {
+      "id": "p7",
+      "name": "Ice world",
+      "shortName": "Ice",
+      "type": "rock",
+      "au": 9.55,
+      "r": 4,
+      "color": "#aaccee",
+      "uwp": "Y68A000-5",
+      "desc": "Orbit 7. Ice world. Ring system. Wa Di Fr."
+    },
+    {
+      "id": "p8",
+      "name": "Gas Giant III (Size R)",
+      "shortName": "Gas III",
+      "type": "gas",
+      "au": 22,
+      "r": 13,
+      "color": "#c87d3a",
+      "uwp": "—",
+      "desc": "Orbit 8. Large Gas Giant, Size R. Ring system."
+    },
+    {
+      "id": "sec9",
+      "name": "Secondary K5 V",
+      "shortName": "K5 V",
+      "type": "star",
+      "au": 43.5,
+      "r": 9,
+      "color": "#f5a020",
+      "uwp": "—",
+      "desc": "Orbit 9. Secondary star system (K5 V) at 43.5 AU. Has its own planets including a habitable F440755-7."
+    },
+    {
+      "id": "sec17",
+      "name": "Tertiary M2 V",
+      "shortName": "M2 V",
+      "type": "star",
+      "au": 9800,
+      "r": 6,
+      "color": "#ff6040",
+      "uwp": "—",
+      "desc": "Orbit 17. Distant red dwarf companion at 9800 AU."
+    }
+  ],
+  "epoch": {
+    "imperialYear": 1117,
+    "imperialDay": 47
+  },
+  "calendar": {
+    "enabled": true,
+    "name": "Dingir Local Date",
+    "hoursPerDay": 48,
+    "daysPerMonth": 15.22,
+    "monthsPerYear": 24,
+    "monthNames": [
+      "Pale Waking",
+      "Sproutanu",
+      "Bloomanu",
+      "Warmanu",
+      "Brightanu",
+      "Fullanu",
+      "Pale Turning",
+      "Drainanu",
+      "Fadeanu",
+      "Goldanu",
+      "Deepanu",
+      "Coldanu",
+      "Velaranu",
+      "Darkanu",
+      "Stillanu",
+      "Frostanu",
+      "Greyanu",
+      "Paleanu",
+      "Pale Resting",
+      "Stirranu",
+      "Thawanu",
+      "Meltanu",
+      "Riseanu",
+      "Pale Wending"
+    ],
+    "localEpoch": {
+      "year": 57,
+      "month": 13,
+      "day": 6
+    },
+    "accentMonthPrefix": "Pale"
+  },
+  "view": {
+    "innerAuLimit": 1.1,
+    "logMinAU": 0.15,
+    "logMaxAU": 25
+  }
+}
