@@ -8,6 +8,19 @@
 </head>
 <body>
 
+<div id="picker">
+  <h1>Traveller System Orrery</h1>
+  <div class="sub">Choose a system. Each card links to the same world on Traveller Worlds.</div>
+  <div id="pickGrid"></div>
+  <div id="pickTools">
+    <label id="pickFile">Load system or generator export…
+      <input type="file" id="pickFileInput" accept=".json,application/json">
+    </label>
+    <button id="pickClose" style="display:none">Back to the orrery</button>
+  </div>
+  <div id="pickErr"></div>
+</div>
+
 <h1 id="title">Traveller System Orrery</h1>
 
 <div id="controls">
@@ -20,13 +33,23 @@
   <label class="fileBtn">Load system or generator export…
     <input type="file" id="sysFile" accept=".json,application/json">
   </label>
-  <button id="resetBtn">Reset to Dingir example</button>
+  <button id="systemsBtn">Systems…</button>
+  <span id="startCtl">
+    <label>Start: Imperial year <input type="number" id="startYear" min="0" max="9999" step="1" style="width:68px"></label>
+    <label>day <input type="number" id="startDay" min="1" max="365" step="1" style="width:56px"></label>
+    <button id="startGo">Go</button>
+    <button id="startReset">Scenario date</button>
+  </span>
+  <span id="skyCtl" style="display:none">
+    <label>Lat <input type="number" id="skyLat" min="-90" max="90" step="1" value="0" style="width:56px"></label>
+    <label>Lon <input type="number" id="skyLon" min="-180" max="180" step="1" value="0" style="width:56px"></label>
+  </span>
 </div>
 
 <canvas id="c" width="860" height="520"></canvas>
 <div id="loadErr"></div>
 
-<div id="info">Click any body to see details.</div>
+<div id="info">Click any body to see details. In the orbit views, scroll to zoom, drag to pan and double-click to reset.</div>
 
 <div id="legend"></div>
 
@@ -44,6 +67,7 @@
 <script src="js/core.js"></script>        <!-- canvas setup, shared state, Kepler math -->
 <script src="js/calendar.js"></script>    <!-- Imperial + optional local date boxes -->
 <script src="js/render.js"></script>      <!-- the three canvas views -->
+<script src="js/sky.js"></script>         <!-- day/night + eclipse view for tidally locked moons -->
 <script src="js/interaction.js"></script> <!-- click/hover, animation loop -->
 <script src="js/converter.js"></script>   <!-- generator-export -> SYSTEM adapter -->
 <script src="js/ui.js"></script>          <!-- wiring + fetches default + kicks off the engine -->

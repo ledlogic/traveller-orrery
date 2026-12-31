@@ -6,13 +6,29 @@
 function getImperialDate(tStdYears) {
   const EPOCH_IMP_YEAR = SYSTEM.epoch.imperialYear;
   const EPOCH_IMP_DAY  = SYSTEM.epoch.imperialDay;
-  const totalImpDays = EPOCH_IMP_DAY + tStdYears * 365.25;
+  const totalImpDays = (EPOCH_IMP_DAY - 1) + tStdYears * 365.25; /* day 1 = 0.0 */
   const yearOffset = Math.floor(totalImpDays / 365);
   const dayOfYear  = Math.floor(totalImpDays % 365) + 1;
   const fracDay    = totalImpDays % 1;
   const hour   = Math.floor(fracDay * 24);
   const minute = Math.floor((fracDay * 24 - hour) * 60);
   return { year: EPOCH_IMP_YEAR + yearOffset, dayOfYear, hour, minute };
+}
+
+/* Year-and-day local calendar (no months), for a world whose year is the orbit of a named body.
+   calendar: { enabled, name, yearDayOnly: true, hoursPerDay, yearBody: <body id> or daysPerYear,
+               localEpoch: { year, day } }  localEpoch is the local date at the system epoch. */
+function getLocalDateYearDay(tStdYears) {
+  const cal = SYSTEM.calendar;
+  const hpd = cal.hoursPerDay || 24;
+  const dpy = cal.yearBody && periods[cal.yearBody] ? periods[cal.yearBody] * 365.25 * 24 / hpd : cal.daysPerYear;
+  const total = cal.localEpoch.year * dpy + (cal.localEpoch.day - 1) + tStdYears * 365.25 * 24 / hpd;
+  const year = Math.floor(total / dpy);
+  const doy = total - year * dpy;
+  const fracDay = doy - Math.floor(doy);
+  const hour = Math.floor(fracDay * hpd);
+  const minute = Math.floor((fracDay * hpd - hour) * 60);
+  return { year, day: Math.floor(doy) + 1, dpy, hour, minute, hpd };
 }
 
 function getLocalDate(tStdYears) {
@@ -90,6 +106,7 @@ function drawImperialDate(canvasW) {
 function drawCalendar(canvasW) {
   if (!SYSTEM.calendar || !SYSTEM.calendar.enabled) return;
   const cal = SYSTEM.calendar;
+  if (cal.yearDayOnly) { drawLocalYearDay(canvasW); return; }
   const dark = isDark();
   const date = getLocalDate(t);
   const bgFill = dark ? 'rgba(20,18,30,0.88)' : 'rgba(240,238,255,0.93)';
@@ -127,5 +144,38 @@ function drawCalendar(canvasW) {
   ctx.font = '10px system-ui,sans-serif';
   const hh = String(date.hour).padStart(2,'0'), mm = String(date.minute).padStart(2,'0');
   ctx.fillText(hh + ':' + mm + ' local  \u00b7  Day ' + date.dayOfYear + ' of ' + date.daysPerYear, bx + 10, by + 83);
+  ctx.restore();
+}
+
+function drawLocalYearDay(canvasW) {
+  const cal = SYSTEM.calendar;
+  const dark = isDark();
+  const d = getLocalDateYearDay(t);
+  const bgFill = dark ? 'rgba(20,18,30,0.88)' : 'rgba(240,238,255,0.93)';
+  const border = dark ? 'rgba(160,102,204,0.55)' : 'rgba(120,70,180,0.45)';
+  const clrHdr  = dark ? '#c8a0f0' : '#6030a0';
+  const clrMain = dark ? '#e8e0ff' : '#1a1040';
+  const clrSub  = dark ? '#9080b0' : '#7060a0';
+  const bw = 220, bh = 90, bx = canvasW - bw - 12, by = 12;
+  const fmt = n => Math.round(n * 100) / 100;
+  ctx.save();
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 8); else ctx.rect(bx, by, bw, bh);
+  ctx.fillStyle = bgFill; ctx.fill();
+  ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = clrHdr;
+  ctx.font = '500 10px system-ui,sans-serif';
+  ctx.fillText((cal.name || 'LOCAL DATE').toUpperCase(), bx + 10, by + 16);
+  ctx.fillStyle = clrMain;
+  ctx.font = 'bold 18px system-ui,sans-serif';
+  ctx.fillText('Year ' + d.year.toLocaleString(), bx + 10, by + 37);
+  ctx.font = '500 13px system-ui,sans-serif';
+  ctx.fillText('Day ' + d.day + ' of ' + fmt(d.dpy), bx + 10, by + 55);
+  ctx.font = '13px system-ui,sans-serif';
+  ctx.fillText(String(d.hour).padStart(2,'0') + ':' + String(d.minute).padStart(2,'0') + ' local (' + d.hpd + ' h day)', bx + 10, by + 71);
+  ctx.fillStyle = clrSub;
+  ctx.font = '10px system-ui,sans-serif';
+  const e = SYSTEM.epoch;
+  ctx.fillText('Y' + cal.localEpoch.year + ' day ' + cal.localEpoch.day + ' = Imperial ' + e.imperialYear + '.' + String(e.imperialDay).padStart(3,'0'), bx + 10, by + 83);
   ctx.restore();
 }

@@ -39,19 +39,21 @@ function drawSystemView(tY) {
   ctx.fillRect(0, 0, W, H);
   bodyPositions = [];
 
-  const cx = W * 0.13, cy = H / 2;
-  const minPx = cx + 22, maxPx = W - 14;
+  const cx0 = W * 0.13, cy0 = H / 2;
+  viewC0 = { x: cx0, y: cy0 };
+  const cx = cx0 + viewPX, cy = cy0 + viewPY;
+  const minPx = cx0 + 22, maxPx = W - 14;
   const beyondRange = [];
 
   SYSTEM.bodies.forEach(b => {
     if (b.au === 0) return;
     if (b.au > v.logMaxAU) beyondRange.push(b);
     const displayAU = Math.min(b.au, v.logMaxAU);
-    const orbitR = logMap(displayAU, v.logMinAU, v.logMaxAU, minPx, maxPx) - cx;
+    const orbitR = (logMap(displayAU, v.logMinAU, v.logMaxAU, minPx, maxPx) - cx0) * viewK;
 
     drawOrbit(cx, cy, orbitR, orbitClr);
 
-    const angle = (tY / periods[b.id]) * Math.PI * 2;
+    const angle = bodyAngle(b.id, tY);
     const bx = cx + orbitR * Math.cos(angle);
     const by = cy + orbitR * Math.sin(angle);
 
@@ -69,7 +71,7 @@ function drawSystemView(tY) {
       b.moons.forEach((m, i) => {
         const frac = (i + 1) / (b.moons.length + 1);
         const mOff = minMoonR + frac * (maxMoonR - minMoonR);
-        const mAngle = (tY / periods[m.id]) * Math.PI * 2 + i * 0.9;
+        const mAngle = bodyAngle(m.id, tY);
         const mx = bx + mOff * Math.cos(mAngle), my = by + mOff * Math.sin(mAngle);
         drawOrbit(bx, by, mOff, dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)');
         drawBody(mx, my, 2.5, m.color, '', '', false);
@@ -87,13 +89,14 @@ function drawSystemView(tY) {
   const axisSteps = [v.logMinAU, v.logMinAU*3, v.logMinAU*10, v.logMaxAU*0.1, v.logMaxAU*0.5, v.logMaxAU]
     .filter((v2,i,arr)=>arr.indexOf(v2)===i);
   axisSteps.forEach(val => {
-    const px = logMap(val, v.logMinAU, v.logMaxAU, minPx, maxPx);
+    const px = cx + (logMap(val, v.logMinAU, v.logMaxAU, minPx, maxPx) - cx0) * viewK;
+    if (px < 0 || px > W - 30) return;
     ctx.fillText((val >= 1 ? Math.round(val) : val.toFixed(2)) + ' AU', px - 10, H - 6);
   });
 
   if (beyondRange.length) {
     const txt = beyondRange.map(b => (b.shortName||b.name) + ' (' + b.au + ' AU)').join(' / ');
-    ctx.fillText(txt + ' beyond chart range \u2192', cx + 20, 16);
+    ctx.fillText(txt + ' beyond chart range \u2192', cx0 + 20, 16);
   }
 }
 
@@ -111,15 +114,16 @@ function drawInnerView(tY) {
   ctx.fillRect(0, 0, W, H);
   bodyPositions = [];
 
-  const cx = W / 2, cy = H / 2;
-  const SCALE = (Math.min(W, H) * 0.42) / v.innerAuLimit;
+  viewC0 = { x: W / 2, y: H / 2 };
+  const cx = W / 2 + viewPX, cy = H / 2 + viewPY;
+  const SCALE = (Math.min(W, H) * 0.42) / v.innerAuLimit * viewK;
   const inner = SYSTEM.bodies.filter(b => b.au > 0 && b.au <= v.innerAuLimit);
 
   inner.forEach(b => {
     const orbitR = b.au * SCALE;
     drawOrbit(cx, cy, orbitR, orbitClr);
 
-    const angle = (tY / periods[b.id]) * Math.PI * 2;
+    const angle = bodyAngle(b.id, tY);
     const bx = cx + orbitR * Math.cos(angle), by = cy + orbitR * Math.sin(angle);
     const shortName = b.shortName || b.name.split(' ')[0];
 
@@ -141,7 +145,7 @@ function drawInnerView(tY) {
         const logV = Math.log(m.km);
         const frac = (logV - logMin) / (logMax - logMin || 1);
         const moonR = minMoonPx + frac * (maxMoonPx - minMoonPx);
-        const mAngle = (tY / periods[m.id]) * Math.PI * 2 + i * 1.1;
+        const mAngle = bodyAngle(m.id, tY);
         const mx = bx + moonR * Math.cos(mAngle), my = by + moonR * Math.sin(mAngle);
 
         drawOrbit(bx, by, moonR, m.highlight
@@ -185,7 +189,8 @@ function drawMoonView(hostId, tY) {
   ctx.fillRect(0, 0, W, H);
   bodyPositions = [];
 
-  const cx = W / 2, cy = H / 2;
+  viewC0 = { x: W / 2, y: H / 2 };
+  const cx = W / 2 + viewPX, cy = H / 2 + viewPY;
   const maxR = Math.min(W, H) * 0.44;
   const kms = host.moons.map(m => m.km);
   const logMin = Math.log(Math.min(...kms));
@@ -193,8 +198,8 @@ function drawMoonView(hostId, tY) {
 
   host.moons.forEach((m, i) => {
     const logV = Math.log(m.km);
-    const orbitR = 30 + ((logV - logMin) / (logMax - logMin || 1)) * (maxR - 30);
-    const mAngle = (tY / periods[m.id]) * Math.PI * 2 + i * 1.2;
+    const orbitR = (30 + ((logV - logMin) / (logMax - logMin || 1)) * (maxR - 30)) * viewK;
+    const mAngle = bodyAngle(m.id, tY);
     const mx = cx + orbitR * Math.cos(mAngle), my = cy + orbitR * Math.sin(mAngle);
 
     drawOrbit(cx, cy, orbitR, m.highlight
@@ -221,5 +226,5 @@ function drawMoonView(hostId, tY) {
 
   ctx.fillStyle = monoClr;
   ctx.font = '10px system-ui';
-  ctx.fillText('Orbital distances log-scaled  \u00b7  Click a moon for details', 10, 16);
+  ctx.fillText('Orbital distances log-scaled  \u00b7  Click a moon for details  \u00b7  Scroll to zoom, drag to pan', 10, 16);
 }

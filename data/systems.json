@@ -1,0 +1,138 @@
+{
+  "systems": [
+    {
+      "id": "palin",
+      "file": "data/palin-system.json",
+      "name": "Palin",
+      "sector": "Old Expanses",
+      "subsector": "So Skire",
+      "hex": "2234",
+      "uwp": "B430489-A",
+      "stars": "M1 V M1 V",
+      "note": "Mainworld is a tidally locked moon of the innermost gas giant. Has the day, night and eclipse sky view.",
+      "tw": {
+        "hex": "2234",
+        "sector": "Old Expanses",
+        "name": "Palin",
+        "uwp": "B430489-A",
+        "tc": [
+          "De",
+          "Ni",
+          "Po"
+        ],
+        "iX": "1",
+        "eX": "(B34+2)",
+        "cX": "[556B]",
+        "pbg": "214",
+        "worlds": "8",
+        "bases": "",
+        "travelZone": "",
+        "nobz": "B",
+        "allegiance": "ImDs",
+        "stellar": "M1 V M1 V",
+        "seed": "10000026",
+        "place_nobz": "1"
+      },
+      "seed": "10000026",
+      "scenarioYear": 1119
+    },
+    {
+      "id": "alizarin",
+      "name": "Alizarin",
+      "sector": "Solomani Rim",
+      "subsector": "",
+      "hex": "0230",
+      "uwp": "A566987-C",
+      "seed": "2333160761",
+      "stars": "M1 V M8 V",
+      "note": "Mainworld is a moon of the innermost Big world, at 4,133,063 km. M1 V primary, with an M8 V companion that is not drawn.",
+      "tw": {
+        "hex": "0230",
+        "sector": "Solomani Rim",
+        "name": "Alizarin",
+        "uwp": "A566987-C",
+        "tc": [
+          "Hi",
+          "Pr",
+          "Sa"
+        ],
+        "iX": "3",
+        "eX": "(B8B+2)",
+        "cX": "[9C5C]",
+        "pbg": "800",
+        "worlds": "6",
+        "bases": "",
+        "travelZone": "",
+        "nobz": "B",
+        "allegiance": "SoCf",
+        "stellar": "M1 V M8 V",
+        "seed": "2333160761",
+        "place_nobz": "1"
+      },
+      "file": "data/alizarin-system.json",
+      "scenarioYear": 1142
+    },
+    {
+      "id": "dingir",
+      "file": "data/dingir-system.json",
+      "name": "Dingir",
+      "sector": "Solomani Rim",
+      "subsector": "",
+      "hex": "1925",
+      "uwp": "AA89A9-F",
+      "seed": "22222222",
+      "stars": "K3 V K5 V M2 V",
+      "note": "Mainworld is a moon of Gas Giant I. 48-hour day, 24 local months.",
+      "tw": {
+        "hex": "1925",
+        "sector": "Solomani Rim",
+        "name": "Dingir",
+        "uwp": "AA89A9-F",
+        "tc": [
+          "Hi",
+          "Sa"
+        ],
+        "stellar": "K3 V K5 V M2 V",
+        "seed": "22222222",
+        "place_nobz": "1"
+      },
+      "scenarioYear": 1117
+    },
+    {
+      "id": "gashidda",
+      "file": "data/gashidda-system.json",
+      "name": "Gashidda",
+      "sector": "Solomani Rim",
+      "subsector": "Dingir",
+      "hex": "1127",
+      "uwp": "A56A969-E",
+      "seed": "73020783",
+      "stars": "G8 IV",
+      "note": "G8 IV subgiant primary. Gas giant masses are placeholder estimates.",
+      "tw": {
+        "hex": "1127",
+        "sector": "Solomani Rim",
+        "name": "Gashidda",
+        "uwp": "A56A969-E",
+        "tc": [
+          "Wa",
+          "Hi",
+          "Pr",
+          "Pz"
+        ],
+        "eX": "(G8C+3)",
+        "cX": "[AC6F]",
+        "pbg": "923",
+        "worlds": "9",
+        "bases": "N",
+        "travelZone": "A",
+        "nobz": "BcE",
+        "allegiance": "ImDs",
+        "stellar": "G8 IV",
+        "seed": "73020783",
+        "place_nobz": "1"
+      },
+      "scenarioYear": 1116
+    }
+  ]
+}

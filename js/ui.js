@@ -18,6 +18,7 @@ function buildViewOptions() {
   addOption(sel, 'system', 'Full system (log scale)');
   addOption(sel, 'inner', 'Inner system (0\u2013' + SYSTEM.view.innerAuLimit + ' AU)');
   moonHosts.forEach(b => addOption(sel, 'moons:' + b.id, b.name + ' moons'));
+  skyMoons().forEach(x => addOption(sel, 'sky:' + x.moon.id, x.moon.name + ' sky: day, night, eclipses'));
   view = 'system';
   sel.value = 'system';
 }
@@ -55,9 +56,30 @@ function initSystem(data) {
   document.getElementById('credit').textContent = SYSTEM.meta.creditNote || '';
   document.getElementById('loadErr').style.display = 'none';
   t = 0;
+  resetViewZoom();
+  syncSkyControls();
 }
 
-document.getElementById('viewSel').addEventListener('change', e => { view = e.target.value; });
+function syncSkyControls() {
+  const on = view.startsWith('sky:');
+  document.getElementById('skyCtl').style.display = on ? 'inline' : 'none';
+  if (on) {
+    const f = skyMoons().find(x => x.moon.id === view.slice(4));
+    if (f && skyObs.name !== (f.moon.sky.observer || {}).name) {
+      const o = f.moon.sky.observer || { name: '', lat_deg: 0, lon_deg: 0 };
+      skyObs = { name: o.name, lat: o.lat_deg, lon: o.lon_deg };
+      document.getElementById('skyLat').value = skyObs.lat;
+      document.getElementById('skyLon').value = skyObs.lon;
+    }
+  }
+}
+document.getElementById('viewSel').addEventListener('change', e => { view = e.target.value; resetViewZoom(); syncSkyControls(); });
+['skyLat','skyLon'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+  const la = parseFloat(document.getElementById('skyLat').value), lo = parseFloat(document.getElementById('skyLon').value);
+  if (!isNaN(la)) skyObs.lat = Math.max(-90, Math.min(90, la));
+  if (!isNaN(lo)) skyObs.lon = lo;
+  skyObs.name = skyObs.name || 'observer';
+}));
 document.getElementById('speed').addEventListener('input', e => {
   speedIdx = +e.target.value;
   const labels = ['Paused','1 hr/s','1 day/s','10 day/s','50 day/s','200 day/s'];
@@ -68,30 +90,134 @@ document.getElementById('pauseBtn').addEventListener('click', () => {
   document.getElementById('pauseBtn').textContent = paused ? 'Play' : 'Pause';
 });
 
-let defaultSystemCache = null;
-function loadDefaultSystem() {
-  if (defaultSystemCache) { initSystem(defaultSystemCache); return; }
-  fetch('data/dingir-system.json')
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(data => { defaultSystemCache = data; initSystem(data); })
-    .catch(err => {
-      // Most likely cause: the file was opened directly (file://) rather than
-      // served over http(s), and the browser blocks fetch() of local files.
-      // Serve the folder locally (e.g. `python3 -m http.server` from
-      // traveller-orrery/) or use the loader button to pick
-      // data/dingir-system.json by hand.
-      const box = document.getElementById('loadErr');
-      box.textContent = 'Could not auto-load data/dingir-system.json (' + err.message + '). ' +
-        'If you opened this file directly (file://), your browser is blocking local fetches \u2014 ' +
-        'either serve this folder over http (e.g. "python3 -m http.server") or use ' +
-        '"Load system or generator export\u2026" above and pick data/dingir-system.json by hand.';
-      box.style.display = 'block';
-    });
-}
-document.getElementById('resetBtn').addEventListener('click', loadDefaultSystem);
+/* ── System picker (first screen) ─────────────────────────────
+   data/systems.json is the index: one entry per system with its
+   name, sector, hex, UWP, optional seed, and a "tw" object of
+   Traveller Worlds query parameters. Add a system by dropping its
+   JSON in data/ and adding an entry there. ─────────────────── */
+let systemIndex = [];
 
-document.getElementById('sysFile').addEventListener('change', e => {
-  const file = e.target.files[0];
+function travellerWorldsUrl(tw) {
+  const p = new URLSearchParams();
+  Object.keys(tw).forEach(k => {
+    const v = tw[k];
+    if (Array.isArray(v)) v.forEach(x => p.append(k, x));
+    else p.append(k, v);
+  });
+  return 'https://www.travellerworlds.com/?' + p.toString();
+}
+
+function showPickerError(msg) {
+  const box = document.getElementById('pickErr');
+  box.textContent = msg; box.style.display = 'block';
+}
+
+function showPicker(canClose) {
+  document.getElementById('picker').classList.remove('hidden');
+  document.getElementById('pickClose').style.display = canClose ? 'inline-block' : 'none';
+}
+function hidePicker() { document.getElementById('picker').classList.add('hidden'); }
+
+/* Start date. t counts years since the system's epoch (the scenario date the orbital
+   phases are set for). Picking another Imperial year or day moves t, so bodies sit where
+   they would be at that date, and the date boxes read the chosen date. */
+function setStartDate(year, day) {
+  const e = SYSTEM.epoch;
+  const y = Number.isFinite(year) ? Math.round(year) : e.imperialYear;
+  const d = Number.isFinite(day) ? Math.min(365, Math.max(1, Math.round(day))) : e.imperialDay;
+  t = ((y - e.imperialYear) * 365 + (d - e.imperialDay)) / 365.25;
+  document.getElementById('startYear').value = y;
+  document.getElementById('startDay').value = d;
+}
+document.getElementById('startGo').addEventListener('click', () => {
+  setStartDate(parseInt(document.getElementById('startYear').value, 10), parseInt(document.getElementById('startDay').value, 10));
+});
+document.getElementById('startReset').addEventListener('click', () => setStartDate(SYSTEM.epoch.imperialYear, SYSTEM.epoch.imperialDay));
+
+function openSystemEntry(entry, year) {
+  fetch(entry.file)
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(data => {
+      skyObs = { name: '', lat: 0, lon: 0 };
+      initSystem(data);
+      const y = Number.isFinite(year) ? year : data.epoch.imperialYear;
+      setStartDate(y, data.epoch.imperialDay);
+      hidePicker();
+      try {
+        history.replaceState(null, '', '?system=' + encodeURIComponent(entry.id) + (y !== data.epoch.imperialYear ? '&year=' + y : ''));
+      } catch (e) {}
+    })
+    .catch(err => showPickerError('Could not load ' + entry.file + ' (' + err.message + '). ' +
+      'If you opened index.html directly (file://), the browser blocks local fetches. Serve this folder over http ' +
+      '(for example "python3 -m http.server") or use "Load system or generator export\u2026" and pick the file by hand.'));
+}
+
+function metaLine(label, value) {
+  return value ? '<div><b>' + label + '</b> ' + value + '</div>' : '';
+}
+function esc(x) { const d = document.createElement('div'); d.textContent = x; return d.innerHTML; }
+
+function buildPicker() {
+  const grid = document.getElementById('pickGrid');
+  grid.innerHTML = '';
+  systemIndex.forEach(e => {
+    const card = document.createElement('div');
+    card.className = 'pcard';
+    const where = [e.sector, e.hex ? 'hex ' + e.hex : '', e.subsector ? e.subsector + ' subsector' : ''].filter(Boolean).join(', ');
+    card.innerHTML =
+      '<div class="pname">' + esc(e.name) + '</div>' +
+      '<div class="pwhere">' + esc(where) + '</div>' +
+      '<div class="puwp">' + esc(e.uwp) + '</div>' +
+      '<div class="pmeta">' +
+        metaLine('Seed', e.seed ? esc(e.seed) : '') +
+        metaLine('Stars', e.stars ? esc(e.stars) : '') +
+      '</div>' +
+      (e.note ? '<div class="pnote">' + esc(e.note) + '</div>' : '') +
+      '<label class="pyear">Start Imperial year <input type="number" class="yr" min="0" max="9999" step="1" value="' + (e.scenarioYear || '') + '">' +
+        '<span class="hint">scenario year ' + (e.scenarioYear || '') + '</span></label>' +
+      '<div class="pbtns"></div>';
+    const btns = card.querySelector('.pbtns');
+    const open = document.createElement('button');
+    open.className = 'open'; open.textContent = 'Open orrery';
+    if (e.file) open.addEventListener('click', () => {
+      const v = parseInt(card.querySelector('input.yr').value, 10);
+      openSystemEntry(e, Number.isFinite(v) ? v : undefined);
+    });
+    else { open.disabled = true; open.title = 'No orbit data for this system yet'; open.style.opacity = '0.4'; open.style.cursor = 'not-allowed'; }
+    btns.appendChild(open);
+    if (e.tw) {
+      const a = document.createElement('a');
+      a.className = 'twlink'; a.textContent = 'Traveller Worlds \u2197';
+      a.href = travellerWorldsUrl(e.tw); a.target = '_blank'; a.rel = 'noopener noreferrer';
+      btns.appendChild(a);
+    }
+    grid.appendChild(card);
+  });
+}
+
+function loadSystemIndex() {
+  fetch('data/systems.json')
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(idx => {
+      systemIndex = idx.systems || [];
+      buildPicker();
+      const want = new URLSearchParams(location.search).get('system');
+      const hit = want && systemIndex.find(x => x.id === want);
+      if (hit) {
+        const yr = parseInt(new URLSearchParams(location.search).get('year'), 10);
+        openSystemEntry(hit, Number.isFinite(yr) ? yr : undefined);
+      }
+    })
+    .catch(err => showPickerError('Could not load data/systems.json (' + err.message + '). ' +
+      'If you opened index.html directly (file://), the browser blocks local fetches. Serve this folder over http ' +
+      '(for example "python3 -m http.server") or use "Load system or generator export\u2026" and pick a file by hand.'));
+}
+
+document.getElementById('systemsBtn').addEventListener('click', () => showPicker(true));
+document.getElementById('pickClose').addEventListener('click', hidePicker);
+
+/* ── Loading a system file by hand (generator export or SYSTEM json) ── */
+function handleSystemFile(file, onError) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
@@ -107,19 +233,31 @@ document.getElementById('sysFile').addEventListener('change', e => {
       } else {
         throw new Error('Unrecognized format \u2014 expected either a SYSTEM json (see system-template.json) or a raw generator export (has "orbitSets").');
       }
+      skyObs = { name: '', lat: 0, lon: 0 };
       initSystem(data);
+      setStartDate(data.epoch.imperialYear, data.epoch.imperialDay);
+      hidePicker();
     } catch (err) {
-      const box = document.getElementById('loadErr');
-      box.textContent = 'Could not load system: ' + err.message;
-      box.style.display = 'block';
+      onError('Could not load system: ' + err.message);
     }
   };
   reader.readAsText(file);
+}
+function mainPageError(msg) {
+  const box = document.getElementById('loadErr');
+  box.textContent = msg; box.style.display = 'block';
+}
+document.getElementById('sysFile').addEventListener('change', e => {
+  handleSystemFile(e.target.files[0], mainPageError);
+  e.target.value = '';
+});
+document.getElementById('pickFileInput').addEventListener('change', e => {
+  handleSystemFile(e.target.files[0], showPickerError);
   e.target.value = '';
 });
 
 /* ═══════════════════════════════════════════════════════════════
    ENGINE KICKOFF
    ═══════════════════════════════════════════════════════════════ */
-loadDefaultSystem();
+loadSystemIndex();
 requestAnimationFrame(loop);

@@ -5,7 +5,33 @@
    calendar.js (drawCalendar, drawImperialDate)
    ═══════════════════════════════════════════════════════════════ */
 
+/* ── Zoom and pan for the three orbit views (not the sky view) ── */
+function isOrbitView() { return view === 'system' || view === 'inner' || view.startsWith('moons:'); }
+let dragging = null, dragMoved = false;
+
+canvas.addEventListener('wheel', e => {
+  if (!isOrbitView()) return;
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (W / rect.width);
+  const my = (e.clientY - rect.top) * (H / rect.height);
+  const nk = Math.min(80, Math.max(0.2, viewK * Math.exp(-e.deltaY * 0.0015)));
+  const r = nk / viewK;
+  viewPX = (mx - viewC0.x) - r * (mx - viewC0.x - viewPX);
+  viewPY = (my - viewC0.y) - r * (my - viewC0.y - viewPY);
+  viewK = nk;
+}, { passive: false });
+
+canvas.addEventListener('mousedown', e => {
+  if (!isOrbitView()) return;
+  dragging = { x: e.clientX, y: e.clientY, px: viewPX, py: viewPY };
+  dragMoved = false;
+});
+window.addEventListener('mouseup', () => { dragging = null; });
+canvas.addEventListener('dblclick', () => { if (isOrbitView()) resetViewZoom(); });
+
 canvas.addEventListener('click', e => {
+  if (dragMoved) { dragMoved = false; return; }
   const rect = canvas.getBoundingClientRect();
   const mx = (e.clientX - rect.left) * (W / rect.width);
   const my = (e.clientY - rect.top) * (H / rect.height);
@@ -31,6 +57,11 @@ canvas.addEventListener('click', e => {
 
 canvas.addEventListener('mousemove', e => {
   const rect = canvas.getBoundingClientRect();
+  if (dragging) {
+    const dx = (e.clientX - dragging.x) * (W / rect.width), dy = (e.clientY - dragging.y) * (H / rect.height);
+    if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
+    if (dragMoved) { viewPX = dragging.px + dx; viewPY = dragging.py + dy; }
+  }
   const mx = (e.clientX - rect.left) * (W / rect.width);
   const my = (e.clientY - rect.top) * (H / rect.height);
   let hit = false;
@@ -49,6 +80,7 @@ function draw(tY) {
   if (view === 'system') drawSystemView(tY);
   else if (view === 'inner') drawInnerView(tY);
   else if (view.startsWith('moons:')) drawMoonView(view.slice(6), tY);
+  else if (view.startsWith('sky:')) drawSkyView(view.slice(4), tY);
   drawCalendar(W);
   drawImperialDate(W);
 }

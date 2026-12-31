@@ -23,7 +23,15 @@ let t = 0;
 let lastTs = null;
 const SPEEDS = [0, 0.000274, 0.002738, 0.02738, 0.1369, 0.5476];
 let speedIdx = 2;
-let bodyPositions = [];   /* [{id,x,y,r,data}] — rebuilt every frame by the active view */
+let bodyPositions = [];
+let phases = {};          /* starting orbital angle (radians) per body id, see computeDerived */
+
+/* View zoom/pan for the three orbit views. k multiplies every orbit radius, (px,py) shifts the
+   centre. viewC0 is the unpanned centre of the current view, so wheel zoom can keep the point
+   under the cursor fixed. */
+let viewK = 1, viewPX = 0, viewPY = 0;
+let viewC0 = { x: 0, y: 0 };
+function resetViewZoom() { viewK = 1; viewPX = 0; viewPY = 0; }   /* [{id,x,y,r,data}] — rebuilt every frame by the active view */
 
 /* Kepler period helpers */
 function keplerPeriodAU(sma_au, starMass_solar) {
@@ -37,18 +45,36 @@ function keplerPeriodMoon(sma_km, planetMass_earth) {
   return sec / (365.25 * 24 * 3600); // years
 }
 
+/* Starting angles. Bodies are spread round the star by the golden angle (137.5 degrees), so no
+   two neighbours line up and the whole circle stays balanced. A per-system offset (from the
+   title) keeps each system's layout different. A body can fix its own angle with phase0_deg,
+   and a moon with a sky block takes its phases from that block so the orbit views and the sky
+   view agree. */
+const GOLDEN_DEG = 137.50776;
+function titleHash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % 360; }
+function bodyAngle(id, tY) { return (tY / periods[id]) * Math.PI * 2 + (phases[id] || 0); }
+
 function computeDerived() {
   periods = {};
   bodyById = {};
   moonHosts = [];
-  SYSTEM.bodies.forEach(b => {
+  phases = {};
+  const off = titleHash((SYSTEM.meta && SYSTEM.meta.title) || '');
+  const D = Math.PI / 180;
+  SYSTEM.bodies.forEach((b, idx) => {
     bodyById[b.id] = b;
     if (b.au > 0) periods[b.id] = keplerPeriodAU(b.au, SYSTEM.star.mass_solar);
+    phases[b.id] = (b.phase0_deg != null ? b.phase0_deg : (idx + 1) * GOLDEN_DEG + off) * D;
     if (b.moons && b.moons.length) {
       moonHosts.push(b);
-      b.moons.forEach(m => {
+      b.moons.forEach((m, i) => {
         bodyById[m.id] = m;
         periods[m.id] = keplerPeriodMoon(m.km, b.mass_earth);
+        phases[m.id] = (m.phase0_deg != null ? m.phase0_deg : (i + 1) * GOLDEN_DEG + 61 * (idx + 1) + off) * D;
+        if (m.sky) {
+          phases[m.id] = (m.sky.moonPhase0_deg || 0) * D;
+          if (b.phase0_deg == null) phases[b.id] = (m.sky.hostLongitude0_deg || 0) * D;
+        }
       });
     }
   });

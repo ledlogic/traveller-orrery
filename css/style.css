@@ -50,3 +50,51 @@
     #info .muted { color: #999; }
     #legend span { color: #666; }
   }
+
+/* ── System picker (first screen) ───────────────────────────── */
+#picker { position: fixed; inset: 0; z-index: 10; overflow: auto; background: #111; padding: 2rem 1.5rem; }
+#picker h1 { font-size: 22px; margin-bottom: 0.25rem; }
+#picker .sub { font-size: 13px; color: #888; margin-bottom: 1.25rem; }
+#pickGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; max-width: 1100px; }
+.pcard { background: #1e1e1e; border: 0.5px solid #3a3a3a; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.pcard:hover { border-color: #a066cc; }
+.pcard .pname { font-size: 18px; font-weight: 500; color: #eee; }
+.pcard .pwhere { font-size: 13px; color: #aaa; }
+.pcard .puwp { font-family: monospace; font-size: 15px; color: #e0c070; letter-spacing: 0.04em; }
+.pcard .pmeta { font-size: 12px; color: #888; line-height: 1.5; }
+.pcard .pmeta b { color: #aaa; font-weight: 500; }
+.pcard .pnote { font-size: 12px; color: #777; }
+.pcard .pbtns { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.pcard button, .pcard a.twlink, #pickFile {
+  font-size: 13px; border-radius: 6px; padding: 5px 12px; cursor: pointer; text-decoration: none;
+}
+.pcard button.open { background: #a066cc; color: #fff; border: 0.5px solid #a066cc; }
+.pcard button.open:hover { background: #b57ddb; }
+.pcard a.twlink { color: #9bc2f0; border: 0.5px solid #445; }
+.pcard a.twlink:hover { background: #2a2f3a; }
+.pcard .pyear { font-size: 12px; color: #888; display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.pcard .pyear input { width: 74px; font-size: 13px; background: #222; color: #ddd; border: 0.5px solid #444; border-radius: 6px; padding: 3px 6px; }
+.pcard .pyear .hint { color: #666; }
+#startCtl { display: inline-flex; gap: 8px; align-items: center; }
+#startCtl input { font-size: 13px; background: #222; color: #ddd; border: 0.5px solid #444; border-radius: 6px; padding: 3px 6px; }
+@media (prefers-color-scheme: light) {
+  .pcard .pyear input, #startCtl input { background: #fff; color: #222; border-color: #ccc; }
+}
+#pickTools { margin-top: 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+#pickFile { display: inline-block; color: #ddd; border: 0.5px solid #555; }
+#pickFile:hover { background: #333; }
+#pickFile input { display: none; }
+#pickErr { font-size: 12px; color: #e08080; margin-top: 10px; display: none; max-width: 760px; }
+#picker.hidden { display: none; }
+@media (prefers-color-scheme: light) {
+  #picker { background: #f4f4f0; }
+  .pcard { background: #fff; border-color: #ddd; }
+  .pcard .pname { color: #111; }
+  .pcard .pwhere, .pcard .pmeta b { color: #555; }
+  .pcard .puwp { color: #8a6a00; }
+  .pcard .pmeta, .pcard .pnote, #picker .sub { color: #777; }
+  .pcard a.twlink { color: #1a5aa8; border-color: #bcd; }
+  .pcard a.twlink:hover { background: #eef4fb; }
+  #pickFile { color: #333; border-color: #bbb; }
+  #pickFile:hover { background: #eee; }
+}
