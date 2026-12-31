@@ -146,17 +146,7 @@
     "imperialYear": 1142,
     "imperialDay": 1
   },
-  "calendar": {
-    "enabled": true,
-    "name": "Alizarin Local Date",
-    "yearDayOnly": true,
-    "hoursPerDay": 25.5,
-    "yearBody": "big_world_1",
-    "localEpoch": {
-      "year": 0,
-      "day": 1
-    }
-  },
+  "calendar": null,
   "view": {
     "innerAuLimit": 1.2,
     "logMinAU": 0.1,
