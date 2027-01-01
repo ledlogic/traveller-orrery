@@ -98,3 +98,7 @@
   #pickFile { color: #333; border-color: #bbb; }
   #pickFile:hover { background: #eee; }
 }
+
+.ver { margin-top: 10px; font-size: 11px; color: #555; }
+#picker .ver { margin-top: 24px; }
+@media (prefers-color-scheme: light) { .ver { color: #999; } }

@@ -198,7 +198,8 @@ function drawMoonView(hostId, tY) {
 
   host.moons.forEach((m, i) => {
     const logV = Math.log(m.km);
-    const orbitR = (30 + ((logV - logMin) / (logMax - logMin || 1)) * (maxR - 30)) * viewK;
+    const frac = host.moons.length === 1 ? 0.55 : (logV - logMin) / (logMax - logMin || 1);
+    const orbitR = (30 + frac * (maxR - 30)) * viewK;
     const mAngle = bodyAngle(m.id, tY);
     const mx = cx + orbitR * Math.cos(mAngle), my = cy + orbitR * Math.sin(mAngle);
 

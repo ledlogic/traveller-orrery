@@ -56,6 +56,7 @@ function initSystem(data) {
   document.getElementById('credit').textContent = SYSTEM.meta.creditNote || '';
   document.getElementById('loadErr').style.display = 'none';
   t = 0;
+  startT = 0;
   resetViewZoom();
   syncSkyControls();
 }
@@ -82,7 +83,7 @@ document.getElementById('viewSel').addEventListener('change', e => { view = e.ta
 }));
 document.getElementById('speed').addEventListener('input', e => {
   speedIdx = +e.target.value;
-  const labels = ['Paused','1 hr/s','1 day/s','10 day/s','50 day/s','200 day/s'];
+  const labels = ['Paused','15 min/s','30 min/s','1 day/s','10 day/s','50 day/s','200 day/s'];
   document.getElementById('speedLbl').textContent = labels[speedIdx];
 });
 document.getElementById('pauseBtn').addEventListener('click', () => {
@@ -126,6 +127,7 @@ function setStartDate(year, day) {
   const y = Number.isFinite(year) ? Math.round(year) : e.imperialYear;
   const d = Number.isFinite(day) ? Math.min(365, Math.max(1, Math.round(day))) : e.imperialDay;
   t = ((y - e.imperialYear) * 365 + (d - e.imperialDay)) / 365.25;
+  startT = t;
   document.getElementById('startYear').value = y;
   document.getElementById('startDay').value = d;
 }
@@ -259,5 +261,6 @@ document.getElementById('pickFileInput').addEventListener('change', e => {
 /* ═══════════════════════════════════════════════════════════════
    ENGINE KICKOFF
    ═══════════════════════════════════════════════════════════════ */
+document.querySelectorAll('.ver').forEach(e => { e.textContent = 'Traveller Orrery v' + APP_VERSION; });
 loadSystemIndex();
 requestAnimationFrame(loop);

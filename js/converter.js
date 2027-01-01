@@ -14,14 +14,13 @@
 
    2. Moon/satellite distance: this export encodes each satellite's
       orbit as { o: <letter>, m: <number> } rather than a raw km
-      distance. There's no published reference for what "m" means
-      in your generator's internal table, so this converter ASSUMES
-      distance_km = m * host_diameter_km. This was reverse-engineered
-      by pattern-matching against your original Dingir moon data
-      (bee/dee/pee at known km distances vs. their host's diameter)
-      and fits reasonably well, but it is a best-effort guess, not a
-      confirmed formula. Treat moon-view spacing as illustrative until
-      you can confirm actual distances from your generator.
+      distance. For a rocky host, distance_km = 0.625 * m *
+      host_diameter_km. This matches all 13 moons on the two Alizarin
+      generator pages (for example 5 * 0.625 * 14,228 = 44,463 km).
+      For a gas-giant host the converter still uses the older guess
+      distance_km = m * host_diameter_km, which is NOT confirmed, so
+      treat gas-giant moon spacing as illustrative until you can check
+      it against the generator's own km figures.
 
    3. Body mass (mass_earth) is derived from density × volume, using
       density in Earth=1 units (as your generator reports it) and
@@ -44,9 +43,13 @@
 const ORBIT_NUMBER_AU = [0.2, 0.4, 0.7, 1.0, 1.6, 2.8, 5.2, 10, 19.6, 38.8, 77.2, 154, 308, 616, 1232, 2464, 4928, 9856, 19712, 39424, 78848];
 
 function orbitNumberToAU(baseOrbit, increment) {
-  const i = Math.max(0, Math.min(baseOrbit, ORBIT_NUMBER_AU.length - 2));
+  /* The decimal orbit is base + increment/10, interpolated between the table entries either side
+     of it. Below orbit 0 the generator keeps going linearly (orbit -1 = 0.1 AU), so orbit -0.5 is 0.15 AU. */
+  const x = baseOrbit + (increment || 0) / 10;
+  if (x < 0) return Math.round((0.2 + x * 0.1) * 1000) / 1000;
+  const i = Math.min(Math.floor(x), ORBIT_NUMBER_AU.length - 2);
   const lo = ORBIT_NUMBER_AU[i], hi = ORBIT_NUMBER_AU[i + 1];
-  const au = lo + ((increment || 0) / 10) * (hi - lo);
+  const au = lo + (x - i) * (hi - lo);
   return Math.round(au * 1000) / 1000;
 }
 
@@ -142,13 +145,14 @@ function convertBody(entry, orbitAU) {
     const letter = s.baseOrbit && s.baseOrbit.o;
     const m = s.baseOrbit && s.baseOrbit.m;
     if (!diam || !m) return; // can't place it without a host diameter and an "m" value
+    const kmPerM = (isGasGiant ? 1 : 0.625) * diam;
     const moonName = sc.name || (sc.generationObject || 'Moon') + (letter ? ' (' + letter + ')' : '');
     const mtc = typeAndColorFor(sc.generationObject, false, false);
     moons.push({
       id: slugId(moonName, 'moon'),
       name: moonName,
       type: mtc.type,
-      km: Math.round(m * diam),
+      km: Math.round(m * kmPerM),
       r: 4,
       color: mtc.color,
       uwp: buildUwpString(sc.uwp),
@@ -160,6 +164,33 @@ function convertBody(entry, orbitAU) {
     body.desc += ' Has a ring system.';
   }
   return body;
+}
+
+/* A secondary star and the worlds round it. The orrery only draws one level of orbits, so the
+   secondary is shown as a star body at its distance from the primary and its own worlds are
+   listed in its description. */
+function convertSecondary(set, au) {
+  const st = set.centralStar || {};
+  const cls = (st.spectral_class || 'M') + ' ' + (st.spectral_size || 'V');
+  const worlds = (set.orbits || []).map(e => {
+    const c = e.contents || {};
+    return (c.generationObject || 'World') + ' ' + buildUwpString(c.uwp) + ' at ' +
+      orbitNumberToAU(e.baseOrbit, e.increment) + ' AU' +
+      ((c.satelliteSystem && c.satelliteSystem.sats || []).filter(s => s.contents && s.contents.type !== 'ring').length
+        ? ' with ' + c.satelliteSystem.sats.filter(s => s.contents && s.contents.type !== 'ring').length + ' moon(s)' : '');
+  });
+  return {
+    id: slugId('secondary ' + cls, 'secondary'),
+    name: 'Secondary ' + cls,
+    shortName: 'Secondary',
+    type: 'star',
+    au: au,
+    r: 9,
+    color: '#ff6a3d',
+    uwp: '\u2014',
+    desc: 'Secondary star system, ' + cls + '. Orbit treated as a simple Kepler orbit round the primary for display only.' +
+          (worlds.length ? ' Its own worlds: ' + worlds.join('; ') + '.' : '')
+  };
 }
 
 /* Main entry point: pass the parsed generator export JSON, get back
@@ -174,6 +205,8 @@ function convertGeneratorExport(raw, opts) {
 
   const bodies = orbitSet.orbits.map(entry => {
     const au = orbitNumberToAU(entry.baseOrbit, entry.increment);
+    const c = entry.contents;
+    if (c && c.type === 'orbitSet') return convertSecondary(c, au);
     return convertBody(entry, au);
   });
 

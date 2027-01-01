@@ -4,6 +4,9 @@
    file must be loaded first.
    ═══════════════════════════════════════════════════════════════ */
 
+/* Bump this, add an entry to "Version history" in README.md, and tag the commit (git tag vX.Y.Z). */
+const APP_VERSION = '0.4.0';
+
 const canvas = document.getElementById('c');
 const ctx    = canvas.getContext('2d');
 const W = canvas.width;
@@ -20,9 +23,10 @@ let moonHosts = [];
 let view = 'system';
 let paused = false;
 let t = 0;
+let startT = 0;          /* value of t at the chosen start date, for the (+ elapsed) readout */
 let lastTs = null;
-const SPEEDS = [0, 0.000274, 0.002738, 0.02738, 0.1369, 0.5476];
-let speedIdx = 2;
+const SPEEDS = [0, 0.0000285, 0.0000570, 0.002738, 0.02738, 0.1369, 0.5476];
+let speedIdx = 3;
 let bodyPositions = [];
 let phases = {};          /* starting orbital angle (radians) per body id, see computeDerived */
 

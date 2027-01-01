@@ -19,6 +19,7 @@
     <button id="pickClose" style="display:none">Back to the orrery</button>
   </div>
   <div id="pickErr"></div>
+  <div class="ver"></div>
 </div>
 
 <h1 id="title">Traveller System Orrery</h1>
@@ -27,7 +28,7 @@
   <label>View:
     <select id="viewSel"></select>
   </label>
-  <label>Speed: <input type="range" id="speed" min="0" max="5" step="1" value="2"></label>
+  <label>Speed: <input type="range" id="speed" min="0" max="6" step="1" value="3"></label>
   <span id="speedLbl">1 day/s</span>
   <button id="pauseBtn">Pause</button>
   <label class="fileBtn">Load system or generator export…
@@ -54,6 +55,7 @@
 <div id="legend"></div>
 
 <div id="credit"></div>
+<div class="ver"></div>
 
 <!-- All system data lives in data/*.json, including the default
      (data/dingir-system.json), loaded via fetch() at startup by

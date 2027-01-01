@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Alizarin System — Solomani Rim 0230",
-    "creditNote": "Converted from the generator export for Alizarin (mainworld seed 2333160761). Primary M1 V assumed 0.5 solar masses. The M8 V companion is not drawn, because the export gives no orbit for it. Alizarin's distance of 4,133,063 km from its host is the generator's own figure. The host's other two moons are spaced at the same kilometres per orbit-multiplier (about 13,777 km), which is an extrapolation from that one value, and the Ice world's moon uses the converter's default spacing. Orbits of the planets use the standard orbit-number table. The epoch is Imperial year 1142 day 1, the year of the Are Old Friends Electric scenario. Use the start date controls to move it. Alizarin's local year is one orbit of its host world round the primary (about 39.4 Imperial days, 37.1 local days of 25.5 hours). Local year 0, day 1 is set to the epoch, Imperial 1142.001, because no founding date is recorded. Change calendar.localEpoch in data/alizarin-system.json to move it."
+    "creditNote": "Converted from the generator export for Alizarin, seed 41793970. Primary M1 V assumed 0.5 solar masses. Planet distances from the star and every moon distance match the generator page (Alizarin is 44,463 km from Big world I). The M8 V secondary is drawn as a star at 114.5 AU, and its own worlds are listed in its description because the orrery draws one level of orbits. Epoch is Imperial year 1142 day 40 (040-1142), in the year of the Are Old Friends Electric scenario."
   },
   "star": {
     "name": "Primary M1 V",
@@ -9,7 +9,7 @@
     "mass_solar": 0.5,
     "color": "#f5c842",
     "r": 18,
-    "desc": "M1 V red dwarf primary. Assumed 0.5 solar masses. M8 V companion not drawn."
+    "desc": "M1 V red dwarf primary. Assumed 0.5 solar masses. The M8 V secondary is at 114.5 AU."
   },
   "bodies": [
     {
@@ -17,136 +17,143 @@
       "name": "Big world I",
       "shortName": "Big world I",
       "type": "rock",
-      "au": 0.18,
+      "au": 0.15,
       "r": 4,
       "color": "#aaaaaa",
-      "uwp": "HEEA588-A",
-      "diam_km": 22043,
-      "mass_earth": 5.074,
+      "uwp": "Y998110-2",
+      "diam_km": 14228,
+      "mass_earth": 1.337,
       "highlight": false,
-      "desc": "Big world. Oc Ni",
+      "desc": "Big world. Lo",
       "moons": [
         {
-          "id": "rad_world_aitch_2",
-          "name": "Rad world (aitch)",
-          "type": "rock",
-          "km": 137769,
-          "r": 4,
-          "color": "#888888",
-          "uwp": "Y835000-0",
-          "desc": "Rad world. Ba Lk"
-        },
-        {
-          "id": "alizarin_3",
+          "id": "alizarin_2",
           "name": "Alizarin",
           "type": "highlight",
-          "km": 4133063,
+          "km": 44463,
           "r": 8,
           "color": "#4a8fd4",
           "uwp": "A566987-C",
-          "desc": "Alizarin. Hospitable world, 0.59 g, 0.229 Earth masses, 25.5 h rotation, 22 deg axial tilt, TL C. Population billions. Solomani Rim 0230. Hi Pr Sa.",
+          "desc": "Alizarin. Hospitable world, 7,437 km across, 47 deg axial tilt, 20.16 h rotation, TL C. Population billions. Solomani Rim 0230. Hi Pr Lk.",
           "highlight": true
-        },
-        {
-          "id": "storm_world_wye_4",
-          "name": "Storm world (wye)",
-          "type": "rock",
-          "km": 11021501,
-          "r": 4,
-          "color": "#888888",
-          "uwp": "Y5A5000-5",
-          "desc": "Storm world. Fl Di Sa"
         }
       ]
     },
     {
-      "id": "worldlet_5",
-      "name": "Worldlet",
-      "shortName": "Worldlet",
+      "id": "rad_world_3",
+      "name": "Rad world",
+      "shortName": "Rad world",
       "type": "rock",
-      "au": 0.52,
+      "au": 0.38,
       "r": 4,
       "color": "#888888",
-      "uwp": "Y300200-6",
-      "diam_km": 4452,
-      "mass_earth": 0.039,
+      "uwp": "YCC8000-0",
+      "diam_km": 18662,
+      "mass_earth": 3.205,
       "highlight": false,
-      "desc": "Worldlet. Va Lo Co Tz Has a ring system."
+      "desc": "Rad world. Fl Ba Co Tz",
+      "moons": [
+        {
+          "id": "big_world_ee_4",
+          "name": "Big world (ee)",
+          "type": "rock",
+          "km": 58319,
+          "r": 4,
+          "color": "#aaaaaa",
+          "uwp": "Y9D467B-5",
+          "desc": "Big world. Ni Co Lk"
+        },
+        {
+          "id": "storm_world_jay_5",
+          "name": "Storm world (jay)",
+          "type": "rock",
+          "km": 349913,
+          "r": 4,
+          "color": "#888888",
+          "uwp": "Y6B6233-4",
+          "desc": "Storm world. Fl Lo Co Lk"
+        }
+      ]
     },
     {
       "id": "big_world_6",
       "name": "Big world II",
       "shortName": "Big world II",
       "type": "rock",
-      "au": 0.7,
+      "au": 0.73,
       "r": 4,
       "color": "#aaaaaa",
-      "uwp": "YDBA652-8",
-      "diam_km": 20594,
-      "mass_earth": 2.786,
+      "uwp": "GEFA87B-4",
+      "diam_km": 22192,
+      "mass_earth": 3.487,
       "highlight": false,
-      "desc": "Big world. Fl Ni"
+      "desc": "Big world. Oc Ph"
     },
     {
-      "id": "ice_world_7",
-      "name": "Ice world",
-      "shortName": "Ice world",
+      "id": "worldlet_7",
+      "name": "Worldlet",
+      "shortName": "Worldlet",
       "type": "rock",
-      "au": 1,
+      "au": 0.91,
       "r": 4,
-      "color": "#aaccee",
-      "uwp": "Y320014-6",
-      "diam_km": 4806,
-      "mass_earth": 0.019,
+      "color": "#888888",
+      "uwp": "H21078A-6",
+      "diam_km": 2376,
+      "mass_earth": 0.002,
       "highlight": false,
-      "desc": "Ice world. De He Po",
+      "desc": "Worldlet. Na Pi",
       "moons": [
         {
-          "id": "big_world_aitch_8",
-          "name": "Big world (aitch)",
+          "id": "ice_world_dee_8",
+          "name": "Ice world (dee)",
           "type": "rock",
-          "km": 48060,
+          "km": 5940,
           "r": 4,
-          "color": "#aaaaaa",
-          "uwp": "Y000473-8",
-          "desc": "Big world. As Ni Lk"
+          "color": "#aaccee",
+          "uwp": "Y000047-7",
+          "desc": "Ice world. As Lk"
+        },
+        {
+          "id": "ice_world_ee_9",
+          "name": "Ice world (ee)",
+          "type": "rock",
+          "km": 7425,
+          "r": 4,
+          "color": "#aaccee",
+          "uwp": "Y000023-4",
+          "desc": "Ice world. As Lk"
+        },
+        {
+          "id": "rad_world_eff_10",
+          "name": "Rad world (eff)",
+          "type": "rock",
+          "km": 8910,
+          "r": 4,
+          "color": "#888888",
+          "uwp": "Y000000-0",
+          "desc": "Rad world. As Ba Lk"
         }
       ]
     },
     {
-      "id": "rad_world_9",
-      "name": "Rad world I",
-      "shortName": "Rad world I",
-      "type": "rock",
-      "au": 1.6,
-      "r": 4,
-      "color": "#888888",
-      "uwp": "Y532000-0",
-      "diam_km": 8588,
-      "mass_earth": 0.263,
-      "highlight": false,
-      "desc": "Rad world. Ba Po Fr"
-    },
-    {
-      "id": "rad_world_10",
-      "name": "Rad world II",
-      "shortName": "Rad world II",
-      "type": "rock",
-      "au": 19.6,
-      "r": 4,
-      "color": "#888888",
-      "uwp": "Y874000-0",
-      "diam_km": 12173,
-      "mass_earth": 0.767,
-      "highlight": false,
-      "desc": "Rad world. Ba Fr"
+      "id": "secondary_m8_v_11",
+      "name": "Secondary M8 V",
+      "shortName": "Secondary",
+      "type": "star",
+      "au": 114.5,
+      "r": 9,
+      "color": "#ff6a3d",
+      "uwp": "—",
+      "desc": "Secondary star system, M8 V. Orbit treated as a simple Kepler orbit round the primary for display only. Its own worlds: Ice world Y459011-4 at 0.64 AU with 2 moon(s); Ice world YAA5000-8 at 9.1 AU."
     }
   ],
   "epoch": {
     "imperialYear": 1142,
-    "imperialDay": 1
+    "imperialDay": 40
   },
-  "calendar": null,
+  "calendar": {
+    "enabled": false
+  },
   "view": {
     "innerAuLimit": 1.2,
     "logMinAU": 0.1,

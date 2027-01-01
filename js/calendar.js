@@ -61,6 +61,17 @@ function getLocalDate(tStdYears) {
   };
 }
 
+/* Time since the start date, in the largest sensible units. Imperial years are 365 days. */
+function fmtElapsed(days) {
+  const s = Math.max(0, Math.floor(days * 86400));
+  const Y = Math.floor(s / (365 * 86400)), D = Math.floor(s % (365 * 86400) / 86400);
+  const h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  if (Y > 0) return '+' + Y + 'y ' + D + 'd';
+  if (D > 0) return '+' + D + 'd ' + h + 'h';
+  if (h > 0) return '+' + h + 'h ' + m + 'm';
+  return '+' + m + 'm ' + sec + 's';
+}
+
 function drawImperialDate(canvasW) {
   const dark = isDark();
   const imp  = getImperialDate(t);
@@ -100,6 +111,10 @@ function drawImperialDate(canvasW) {
   ctx.fillStyle = clrSub;
   ctx.font = '10px system-ui,sans-serif';
   ctx.fillText('Y' + imp.year + '.' + String(imp.dayOfYear).padStart(3,'0'), bx + 10, by + 83);
+  ctx.textAlign = 'right';
+  ctx.font = '500 11px system-ui,sans-serif';
+  ctx.fillStyle = clrHdr;
+  ctx.fillText('(' + fmtElapsed((t - startT) * 365.25) + ')', bx + bw - 10, by + 83);
   ctx.restore();
 }
 

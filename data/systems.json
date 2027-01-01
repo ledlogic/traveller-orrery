@@ -43,9 +43,9 @@
       "subsector": "",
       "hex": "0230",
       "uwp": "A566987-C",
-      "seed": "2333160761",
+      "seed": "41793970",
       "stars": "M1 V M8 V",
-      "note": "Mainworld is a moon of the innermost Big world, at 4,133,063 km. M1 V primary, with an M8 V companion that is not drawn.",
+      "note": "Mainworld is a moon of the innermost Big world, at 44,463 km. M1 V primary with an M8 V secondary at 114.5 AU.",
       "tw": {
         "hex": "0230",
         "sector": "Solomani Rim",
@@ -54,7 +54,7 @@
         "tc": [
           "Hi",
           "Pr",
-          "Sa"
+          "Lk"
         ],
         "iX": "3",
         "eX": "(B8B+2)",
@@ -66,7 +66,7 @@
         "nobz": "B",
         "allegiance": "SoCf",
         "stellar": "M1 V M8 V",
-        "seed": "2333160761",
+        "seed": "41793970",
         "place_nobz": "1"
       },
       "file": "data/alizarin-system.json",
