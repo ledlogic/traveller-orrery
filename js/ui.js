@@ -86,10 +86,16 @@ document.getElementById('speed').addEventListener('input', e => {
   const labels = ['Paused','15 min/s','30 min/s','1 day/s','10 day/s','50 day/s','200 day/s'];
   document.getElementById('speedLbl').textContent = labels[speedIdx];
 });
-document.getElementById('pauseBtn').addEventListener('click', () => {
-  paused = !paused;
+function setPaused(p) {
+  paused = p;
   document.getElementById('pauseBtn').textContent = paused ? 'Play' : 'Pause';
-});
+}
+document.getElementById('pauseBtn').addEventListener('click', () => setPaused(!paused));
+/* Start state: START_PAUSED in core.js, overridden by ?paused=1 or ?paused=0 */
+(function () {
+  const q = new URLSearchParams(location.search).get('paused');
+  setPaused(q === null ? START_PAUSED : !(q === '0' || q === 'false'));
+})();
 
 /* ── System picker (first screen) ─────────────────────────────
    data/systems.json is the index: one entry per system with its

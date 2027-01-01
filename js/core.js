@@ -21,7 +21,8 @@ let moonHosts = [];
 
 /* Animation / view state */
 let view = 'system';
-let paused = false;
+const START_PAUSED = true;   /* open paused; "?paused=0" in the URL starts it running */
+let paused = START_PAUSED;
 let t = 0;
 let startT = 0;          /* value of t at the chosen start date, for the (+ elapsed) readout */
 let lastTs = null;

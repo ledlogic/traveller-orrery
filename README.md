@@ -6,7 +6,7 @@ A canvas-based orbital mechanics visualizer for Traveller star systems, started 
 
 Serve the folder over http and open `index.html`, for example `python3 -m http.server` from the `traveller-orrery/` folder, then browse to `http://localhost:8000`. The picker loads `data/systems.json` and each system file with `fetch()`, which browsers block when a page is opened directly from disk (`file://`). If you do open it directly, the page shows a message, and you can still load any system with the file picker, which works either way.
 
-You can skip the picker with a link: `index.html?system=alizarin` opens Alizarin, and `index.html?system=alizarin&year=1150` opens it with the start year set to 1150. The system ids are the `id` values in `data/systems.json`.
+You can skip the picker with a link: `index.html?system=alizarin` opens Alizarin, and `index.html?system=alizarin&year=1150` opens it with the start year set to 1150. The system ids are the `id` values in `data/systems.json`. The orrery opens paused, so you can read the starting positions before anything moves. Add `paused=0` to a link to start it running, for example `index.html?system=alizarin&paused=0`, or set `START_PAUSED` to `false` in `js/core.js` to change the default.
 
 ## The picker
 
