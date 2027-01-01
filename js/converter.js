@@ -90,7 +90,7 @@ function buildUwpString(uwp) {
 
 /* Type/color heuristics from the generator's "generationObject" /
    gas giant marker, matching the color language already used in
-   dingir-system.js and gashidda-system.json */
+   dingir-system.json and gashidda-system.json */
 function typeAndColorFor(genObj, isGasGiant, isHighlight) {
   if (isGasGiant) return { type: 'gas', color: '#c87d3a' };
   if (isHighlight) return { type: 'highlight', color: '#4a8fd4' };
