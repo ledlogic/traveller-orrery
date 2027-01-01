@@ -36,7 +36,7 @@ function buildLegend() {
     if (seen.has(key)) return;
     seen.add(key);
     const span = document.createElement('span');
-    span.innerHTML = `<span class="dot" style="background:${color}"></span>${label}`;
+    span.innerHTML = `<span class="lamp" style="--c:${color}"></span><span class="silk">${label}</span>`;
     el.appendChild(span);
   };
   add(SYSTEM.star.color, 'Star');
@@ -49,6 +49,7 @@ function buildLegend() {
 function initSystem(data) {
   SYSTEM = data;
   computeDerived();
+  clearSelection();
   buildViewOptions();
   buildLegend();
   document.getElementById('title').textContent = SYSTEM.meta.title;
@@ -149,10 +150,24 @@ function setStartDate(year, day) {
   document.getElementById('startYear').value = y;
   document.getElementById('startDay').value = d;
 }
-document.getElementById('startGo').addEventListener('click', () => {
-  setStartDate(parseInt(document.getElementById('startYear').value, 10), parseInt(document.getElementById('startDay').value, 10));
+/* The start date boxes live in a dialog behind the "Edit start dt" key. Go and
+   Scenario date apply the date and close it; Close and Esc leave the date alone. */
+const startDlg = document.getElementById('startDlg');
+document.getElementById('startEdit').addEventListener('click', () => {
+  if (typeof startDlg.showModal === 'function') startDlg.showModal(); else startDlg.setAttribute('open', '');
 });
-document.getElementById('startReset').addEventListener('click', () => setStartDate(SYSTEM.epoch.imperialYear, SYSTEM.epoch.imperialDay));
+document.getElementById('startForm').addEventListener('submit', e => {
+  e.preventDefault();
+  setStartDate(parseInt(document.getElementById('startYear').value, 10), parseInt(document.getElementById('startDay').value, 10));
+  startDlg.close();
+});
+document.getElementById('startReset').addEventListener('click', () => {
+  setStartDate(SYSTEM.epoch.imperialYear, SYSTEM.epoch.imperialDay);
+  startDlg.close();
+});
+document.getElementById('startCancel').addEventListener('click', () => startDlg.close());
+/* a click on the dimmed backdrop closes it too */
+startDlg.addEventListener('click', e => { if (e.target === startDlg) startDlg.close(); });
 
 function openSystemEntry(entry, year) {
   fetch(entry.file)
@@ -162,6 +177,7 @@ function openSystemEntry(entry, year) {
       initSystem(data);
       const y = Number.isFinite(year) ? year : data.epoch.imperialYear;
       setStartDate(y, data.epoch.imperialDay);
+      document.querySelectorAll('.pcard').forEach(c => c.classList.toggle('sel', c.dataset.id === entry.id));
       hidePicker();
       try {
         history.replaceState(null, '', '?system=' + encodeURIComponent(entry.id) + (y !== data.epoch.imperialYear ? '&year=' + y : ''));
@@ -180,12 +196,14 @@ function esc(x) { const d = document.createElement('div'); d.textContent = x; re
 function buildPicker() {
   const grid = document.getElementById('pickGrid');
   grid.innerHTML = '';
-  systemIndex.forEach(e => {
+  /* plain A to Z by name, whatever order data/systems.json lists them in */
+  [...systemIndex].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })).forEach(e => {
     const card = document.createElement('div');
     card.className = 'pcard';
+    card.dataset.id = e.id;
     const where = [e.sector, e.hex ? 'hex ' + e.hex : '', e.subsector ? e.subsector + ' subsector' : ''].filter(Boolean).join(', ');
     card.innerHTML =
-      '<div class="pname">' + esc(e.name) + '</div>' +
+      '<div class="pname"><button type="button" class="pkey">' + esc(e.name) + '</button></div>' +
       '<div class="pwhere">' + esc(where) + '</div>' +
       '<div class="puwp">' + esc(e.uwp) + '</div>' +
       '<div class="pmeta">' +
@@ -197,14 +215,13 @@ function buildPicker() {
         '<span class="hint">scenario year ' + (e.scenarioYear || '') + '</span></label>' +
       '<div class="pbtns"></div>';
     const btns = card.querySelector('.pbtns');
-    const open = document.createElement('button');
-    open.className = 'open'; open.textContent = 'Open orrery';
+    /* the system name is the key that opens the orrery */
+    const open = card.querySelector('.pkey');
     if (e.file) open.addEventListener('click', () => {
       const v = parseInt(card.querySelector('input.yr').value, 10);
       openSystemEntry(e, Number.isFinite(v) ? v : undefined);
     });
     else { open.disabled = true; open.title = 'No orbit data for this system yet'; open.style.opacity = '0.4'; open.style.cursor = 'not-allowed'; }
-    btns.appendChild(open);
     if (e.tw) {
       const a = document.createElement('a');
       a.className = 'twlink'; a.textContent = 'Traveller Worlds \u2197';

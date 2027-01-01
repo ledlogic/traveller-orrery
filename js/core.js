@@ -5,7 +5,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 /* Bump this, add an entry to "Version history" in README.md, and tag the commit (git tag vX.Y.Z). */
-const APP_VERSION = '0.4.0';
+const APP_VERSION = '0.5.0';
 
 const canvas = document.getElementById('c');
 const ctx    = canvas.getContext('2d');
@@ -39,14 +39,25 @@ const SPEED_STEPS = [
   { label: '5 min/s',   s: 300 },
   { label: '15 min/s',  s: 900 },
   { label: '30 min/s',  s: 1800 },
+  { label: '1 hr/s',    s: 3600 },
+  { label: '2 hr/s',    s: 7200 },
+  { label: '4 hr/s',    s: 14400 },
+  { label: '6 hr/s',    s: 21600 },
+  { label: '8 hr/s',    s: 28800 },
+  { label: '12 hr/s',   s: 43200 },
   { label: '1 day/s',   s: 86400 },
+  { label: '7 day/s',   s: 604800 },
   { label: '10 day/s',  s: 864000 },
-  { label: '50 day/s',  s: 4320000 },
-  { label: '200 day/s', s: 17280000 }
+  { label: '30 day/s',  s: 2592000 },
+  { label: '60 day/s',  s: 5184000 },
+  { label: '90 day/s',  s: 7776000 },
+  { label: '200 day/s', s: 17280000 },
+  { label: '1 yr/s',    s: 31557600 }   /* one Julian year (365.25 days) per second */
 ];
 const SPEEDS = SPEED_STEPS.map(x => x.s / (365.25 * 86400));
 let speedIdx = SPEED_STEPS.findIndex(x => x.label === '1 day/s');   /* default speed */
 let bodyPositions = [];
+let selectedId = null;   /* id of the body whose details are in the info line, or null */
 let phases = {};          /* starting orbital angle (radians) per body id, see computeDerived */
 
 /* View zoom/pan for the three orbit views. k multiplies every orbit radius, (px,py) shifts the
@@ -112,4 +123,8 @@ function logMap(val, minV, maxV, minPx, maxPx) {
 
 function registerBody(id, x, y, r, data) {
   bodyPositions.push({ id, x, y, r: r + 5, data });
+  if (id === selectedId) {   /* ring round the selected body */
+    ctx.save(); ctx.strokeStyle = '#ffb240'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
 }

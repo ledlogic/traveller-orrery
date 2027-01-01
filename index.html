@@ -8,18 +8,37 @@
 </head>
 <body>
 
-<div id="picker">
-  <h1>Traveller System Orrery</h1>
-  <div class="sub">Choose a system. Each card links to the same world on Traveller Worlds.</div>
-  <div id="pickGrid"></div>
-  <div id="pickTools">
-    <label id="pickFile">Load system or generator export…
-      <input type="file" id="pickFileInput" accept=".json,application/json">
-    </label>
-    <button id="pickClose" style="display:none">Back to the orrery</button>
+<div id="picker" class="off">
+  <div id="faceplate">
+    <div id="fpHead">
+      <div>
+        <h1>Traveller System Orrery</h1>
+      </div>
+      <button id="pwr" type="button" aria-pressed="false" aria-label="Power"><span class="lamp"></span><span class="silk">Power</span></button>
+    </div>
+    <div id="fpBody" inert>
+      <div id="selector">
+        <div class="silkrule"><span class="silk">Input selector</span></div>
+        <div id="pickGrid"></div>
+        <div id="pickTools">
+          <label id="pickFile">Load system or generator export…
+            <input type="file" id="pickFileInput" accept=".json,application/json">
+          </label>
+          <button id="pickClose" style="display:none">Back to the orrery</button>
+        </div>
+        <div id="pickErr"></div>
+      </div>
+      <div id="knobPanel" aria-label="Volume, bass, treble and space bass, decorative">
+        <div id="knobRow">
+          <div class="knobwrap" data-label="Volume" data-start="0.62"></div>
+          <div class="knobwrap" data-label="Bass" data-start="0.5"></div>
+          <div class="knobwrap" data-label="Treble" data-start="0.5"></div>
+        </div>
+        <button id="spaceBass" type="button" aria-pressed="false"><span class="lamp"></span>Space bass</button>
+      </div>
+    </div>
+    <div class="ver"></div>
   </div>
-  <div id="pickErr"></div>
-  <div class="ver"></div>
 </div>
 
 <h1 id="title">Traveller System Orrery</h1>
@@ -29,33 +48,49 @@
     <button id="playBtn" class="key" type="button" title="Play" aria-label="Play" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8z"/></svg></button>
     <button id="pauseBtn" class="key" type="button" title="Pause" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
   </span>
-  <label>View:
-    <select id="viewSel"></select>
-  </label>
-  <label>Speed: <input type="range" id="speed" min="0" max="13" step="1" value="10"></label>
+  <label>Speed: <input type="range" id="speed" min="0" max="23" step="1" value="16"></label>
   <span id="speedLbl">1 day/s</span>
   <label class="fileBtn">Load system or generator export…
     <input type="file" id="sysFile" accept=".json,application/json">
   </label>
   <button id="systemsBtn">Systems…</button>
-  <span id="startCtl">
-    <label>Start: Imperial year <input type="number" id="startYear" min="0" max="9999" step="1" style="width:68px"></label>
-    <label>day <input type="number" id="startDay" min="1" max="365" step="1" style="width:56px"></label>
-    <button id="startGo">Go</button>
-    <button id="startReset">Scenario date</button>
-  </span>
+  <button id="startEdit" type="button" aria-haspopup="dialog">Edit start dt</button>
   <span id="skyCtl" style="display:none">
     <label>Lat <input type="number" id="skyLat" min="-90" max="90" step="1" value="0" style="width:56px"></label>
     <label>Lon <input type="number" id="skyLon" min="-180" max="180" step="1" value="0" style="width:56px"></label>
   </span>
 </div>
 
-<canvas id="c" width="860" height="520"></canvas>
-<div id="loadErr"></div>
+<dialog id="startDlg" aria-labelledby="startDlgTitle">
+  <form method="dialog" id="startForm">
+    <div id="startDlgTitle" class="silk">Start date</div>
+    <div class="dlgRow">
+      <label>Imperial year <input type="number" id="startYear" min="0" max="9999" step="1" style="width:78px"></label>
+      <label>Day <input type="number" id="startDay" min="1" max="365" step="1" style="width:62px"></label>
+    </div>
+    <div class="dlgRow dlgKeys">
+      <button id="startGo" type="submit" class="go">Go</button>
+      <button id="startReset" type="button">Scenario date</button>
+      <button id="startCancel" type="button">Close</button>
+    </div>
+  </form>
+</dialog>
 
-<div id="info">Click any body to see details. In the orbit views, scroll to zoom, drag to pan and double-click to reset.</div>
-
-<div id="legend"></div>
+<div id="stage">
+  <div id="display">
+    <canvas id="c" width="860" height="520"></canvas>
+    <div id="loadErr"></div>
+    <div id="infoRow">
+      <label id="viewLbl">View:
+        <select id="viewSel"></select>
+      </label>
+      <button id="prevBody" type="button" title="Previous body" aria-label="Previous body"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 1.5v13L3 8z"/></svg></button>
+      <button id="nextBody" type="button" title="Next body" aria-label="Next body"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5v13L13 8z"/></svg></button>
+      <div id="info"><span class="hintText">Click any body to see details. In the orbit views, scroll to zoom, drag to pan and double-click to reset.</span></div>
+    </div>
+  </div>
+  <div id="legend" aria-label="Body types in this system"></div>
+</div>
 
 <div id="credit"></div>
 <div class="ver"></div>
@@ -75,6 +110,7 @@
 <script src="js/sky.js"></script>         <!-- day/night + eclipse view for tidally locked moons -->
 <script src="js/interaction.js"></script> <!-- click/hover, animation loop -->
 <script src="js/converter.js"></script>   <!-- generator-export -> SYSTEM adapter -->
+<script src="js/knobs.js"></script>       <!-- decorative Volume and Bass knobs on the picker -->
 <script src="js/ui.js"></script>          <!-- wiring + fetches default + kicks off the engine -->
 </body>
 </html>

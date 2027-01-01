@@ -66,10 +66,11 @@ function fmtElapsed(days) {
   const s = Math.max(0, Math.floor(days * 86400));
   const Y = Math.floor(s / (365 * 86400)), D = Math.floor(s % (365 * 86400) / 86400);
   const h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
-  if (Y > 0) return '+' + Y + 'y ' + D + 'd';
-  if (D > 0) return '+' + D + 'd ' + h + 'h';
-  if (h > 0) return '+' + h + 'h ' + m + 'm';
-  return '+' + m + 'm ' + sec + 's';
+  const p2 = n => String(n).padStart(2, '0'), p3 = n => String(n).padStart(3, '0');   /* two digits, so the text keeps its width as it advances */
+  if (Y > 0) return '+' + Y + 'y ' + p3(D) + 'd';
+  if (D > 0) return '+' + p3(D) + 'd ' + p2(h) + 'h';
+  if (h > 0) return '+' + p2(h) + 'h ' + p2(m) + 'm';
+  return '+' + p2(m) + 'm ' + p2(sec) + 's';
 }
 
 function drawImperialDate(canvasW) {

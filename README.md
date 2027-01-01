@@ -1,6 +1,6 @@
 # Traveller Orrery
 
-A canvas-based orbital mechanics visualizer for Traveller star systems, started on July 6, 2026. The current version is 0.4.0, shown at the bottom of the page. It opens on a system picker, then renders the chosen system in three orbit views, plus a day, night and eclipse sky view for tidally locked moons. It has Kepler orbital periods, clickable bodies, scroll-wheel zoom and drag panning, adjustable playback speed, a start date you can change, an Imperial date box with the time elapsed since the start, and an optional local calendar box. No dependencies, no build step.
+A canvas-based orbital mechanics visualizer for Traveller star systems, started on July 6, 2026. The current version is 0.5.0, shown at the bottom of the page. It opens on a system picker, then renders the chosen system in three orbit views, plus a day, night and eclipse sky view for tidally locked moons. It has Kepler orbital periods, clickable bodies, scroll-wheel zoom and drag panning, adjustable playback speed, a start date you can change, an Imperial date box with the time elapsed since the start, and an optional local calendar box. No dependencies, no build step.
 
 ## Running it
 
@@ -10,7 +10,7 @@ You can skip the picker with a link: `index.html?system=alizarin` opens Alizarin
 
 ## The picker
 
-The first screen lists every system in `data/systems.json`. Each card shows the name, sector, hex, UWP, generator seed (when known) and stars, a start Imperial year that defaults to the scenario's year, an "Open orrery" button, and a "Traveller Worlds" link to the same world on travellerworlds.com. The "Systems…" button on the main page returns to the picker.
+The first screen lists every system in `data/systems.json`, sorted A to Z by name whatever order the file keeps. Each card shows the name, sector, hex, UWP, generator seed (when known) and stars, a start Imperial year that defaults to the scenario's year, a "Traveller Worlds" link to the same world on travellerworlds.com. The "Systems…" button on the main page returns to the picker. The picker is styled as a black hi-fi input selector: each system is an input module whose name is the key that opens its orrery, with a lamp on the key (amber on hover, green for the system you have open) and a lit UWP readout, and the keys match the control deck. The Volume, Bass and Treble knobs at the right are decorative. They turn when you drag them, scroll over them or use the arrow keys, and they are connected to nothing. The "Space bass" key latches its lamp and does nothing else. The Power key at the top right switches the picker off, which dims the whole screen and locks the inputs until you press it again. The picker opens with the power off, so press Power first, unless the link names a system (`?system=alizarin`), which starts it on. It stays on or off as you left it when you return to the picker with "Systems…". Below 820 px wide the knobs move under the inputs.
 
 To add a system, put its JSON in `data/` and add an entry to `data/systems.json`. An entry has `id`, `file`, `name`, `sector`, `subsector`, `hex`, `uwp`, `seed`, `stars`, `note`, `scenarioYear`, and a `tw` object of travellerworlds.com query parameters (`hex`, `sector`, `name`, `uwp`, `tc` as a list, `iX`, `eX`, `cX`, `pbg`, `worlds`, `bases`, `travelZone`, `nobz`, `allegiance`, `stellar`, `seed`, `place_nobz`). Leave out any parameter you do not have. An entry with no `file` still shows its card and link, with the Open button greyed out.
 
@@ -23,13 +23,13 @@ To add a system, put its JSON in `data/` and add an entry to `data/systems.json`
 
 In the three orbit views, scroll to zoom toward the cursor (0.2x to 80x), drag to pan, and double-click to reset. Bodies and labels keep their size as the orbits stretch. The sky view does not zoom. The sky view has Lat and Lon boxes for the observer, where longitude 0 is the point directly under the host.
 
-Click any body for its name, UWP, description, distance, and orbital period.
+Click any body for its name, UWP, description, distance, and orbital period, shown on one line under the display (hover it for the full text if it is cut off). The View menu sits at the left of that line, followed by left and right arrow keys that step through the bodies in the current view, ringing the selected one. Click empty space to deselect, and the line goes back to the hint text at 0.25 opacity. The colour key sits in a "System" lights panel to the right of the display, one lamp per kind of body, and drops below the display on narrow windows.
 
 ## Speed, start date and elapsed time
 
-The controls sit on a black cassette-deck panel. Play and Pause are separate keys, and the one that matches the current state stays latched down in amber. Pause works as a toggle, so pressing it again resumes. The speed shows in a fixed-width readout, so the keys beside it never move. Speed steps are paused, 1 sec/s, 15 sec/s, 30 sec/s, 60 sec/s, 90 sec/s, 120 sec/s, 5 min/s, 15 min/s, 30 min/s, 1 day/s (the default), 10 day/s, 50 day/s and 200 day/s. The steps live in `SPEED_STEPS` in `js/core.js`, so adding one there is all it takes.
+The controls sit on a black cassette-deck panel. Play and Pause are separate keys, and the one that matches the current state stays latched down in amber. Pause works as a toggle, so pressing it again resumes. The speed shows in a fixed-width readout, so the keys beside it never move. Speed steps are paused, 1 sec/s, 15 sec/s, 30 sec/s, 60 sec/s, 90 sec/s, 120 sec/s, 5 min/s, 15 min/s, 30 min/s, 1 hr/s, 2 hr/s, 4 hr/s, 6 hr/s, 8 hr/s, 12 hr/s, 1 day/s (the default), 7 day/s, 10 day/s, 30 day/s, 60 day/s, 90 day/s, 200 day/s and 1 yr/s. The steps live in `SPEED_STEPS` in `js/core.js`, so adding one there is all it takes.
 
-The "Start: Imperial year / day" boxes set the date the run starts from. Press Go to jump to that date, or "Scenario date" to return to the system's `epoch`. The bodies sit where they would be on that date, measured from the orbital angles set at the epoch, so the layout only moves if you pick a different date. The picker's year box does the same for the year.
+The "Edit start dt" key in the controls opens a dialog with the Imperial year and day boxes that set the date the run starts from. Press Go to jump to that date, or "Scenario date" to return to the system's `epoch`, and either one closes the dialog. Close, Esc or a click outside leaves the date alone. The bodies sit where they would be on that date, measured from the orbital angles set at the epoch, so the layout only moves if you pick a different date. The picker's year box does the same for the year.
 
 The Imperial date box shows the year, day of 365, and standard time, with the time elapsed since the start in the bottom right corner, for example "(+2d 23h)". It counts from the last open, Go or Scenario date. An Imperial year is 365 days of 24 hours, and day 1 is Holiday.
 
@@ -57,6 +57,7 @@ js/render.js            the three orbit views
 js/sky.js               day, night and eclipse sky view for tidally locked moons
 js/interaction.js       click, hover, zoom and pan handling, animation loop
 js/converter.js         generator export to system schema adapter
+js/knobs.js             decorative knobs, Space bass key and Power key on the picker (load before ui.js)
 js/ui.js                picker, dropdowns, legend, start date, file loading, engine kickoff (load last)
 data/systems.json                     the picker index
 data/palin-system.json                Palin, with the sky view, M1 V primary and M1 V secondary
@@ -101,15 +102,20 @@ The `sky` block on a moon turns on the sky view for it: `inclination_deg` (the m
 
 ## Versioning
 
-The project uses semantic versioning, MAJOR.MINOR.PATCH, while it is still below 1.0.0. A new feature or data format change bumps the minor number, and a fix or a data correction bumps the patch number. To release, change `APP_VERSION` in `js/core.js`, add an entry to the version history below, commit, and tag the commit, for example `git tag v0.4.0` then `git push --tags`.
+The project uses semantic versioning, MAJOR.MINOR.PATCH, while it is still below 1.0.0. A new feature or data format change bumps the minor number, and a fix or a data correction bumps the patch number. To release, change `APP_VERSION` in `js/core.js`, add an entry to the version history below, commit, and tag the commit, for example `git tag v0.5.0` then `git push --tags`.
 
 ## Version history
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 0.5.0 | 2026-12-31 | Opens paused by default, with `?paused=0` to start running. Control bar restyled as a black cassette deck with separate Play and Pause keys. Speed steps 1, 15, 30, 60, 90 and 120 sec/s and 5 min/s. Picker restyled as a hi-fi input selector with decorative Volume and Bass knobs. `js/system.js` removed. |
 | 0.4.0 | 2026-12-31 | Alizarin rebuilt from generator seed 41793970 with the generator's own distances, start day 040-1142. Speed steps 15 min/s and 30 min/s, fixing the mislabelled 1 hr/s step. Elapsed time since the start shown in the Imperial date box. Converter fixes for rocky-host moon spacing, orbits below 0, decimal orbit interpolation and secondary stars. Version shown on the page. README rewritten. |
 | 0.3.0 | 2026-12-31 | More systems in the orrery, with a system picker as the first screen, Palin with the sky view, Alizarin and Dingir, start year and start date controls, spread-out starting positions, and scroll-wheel zoom and drag panning. Gashidda updated to match the scenario Operation Deep Current, starting 1116 day 120. Cleanup. Custom local calendar removed for Alizarin. |
 | 0.2.0 | 2026-07-07 | JavaScript structured into separate files by function. |
 | 0.1.0 | 2026-07-06 | Initial commit. |
+
+## Title font
+
+The page title and the picker title use Caviara through the `--title-font` variable at the top of `css/style.css`. The font is used from the viewer's installed copy, because a desktop licence does not normally allow embedding it in a web page, so it is not included in the project. If it does not show, add the exact family name from your font list to `--title-font`. Without it installed, the title falls back to the system sans-serif.
 
 *Last updated: 2026-12-31*
