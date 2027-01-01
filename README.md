@@ -27,7 +27,7 @@ Click any body for its name, UWP, description, distance, and orbital period.
 
 ## Speed, start date and elapsed time
 
-Speed steps are paused, 15 min/s, 30 min/s, 1 day/s (the default), 10 day/s, 50 day/s and 200 day/s.
+The controls sit on a black cassette-deck panel. Play and Pause are separate keys, and the one that matches the current state stays latched down in amber. Pause works as a toggle, so pressing it again resumes. The speed shows in a fixed-width readout, so the keys beside it never move. Speed steps are paused, 1 sec/s, 15 sec/s, 30 sec/s, 60 sec/s, 90 sec/s, 120 sec/s, 5 min/s, 15 min/s, 30 min/s, 1 day/s (the default), 10 day/s, 50 day/s and 200 day/s. The steps live in `SPEED_STEPS` in `js/core.js`, so adding one there is all it takes.
 
 The "Start: Imperial year / day" boxes set the date the run starts from. Press Go to jump to that date, or "Scenario date" to return to the system's `epoch`. The bodies sit where they would be on that date, measured from the orbital angles set at the epoch, so the layout only moves if you pick a different date. The picker's year box does the same for the year.
 

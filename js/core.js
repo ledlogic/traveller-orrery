@@ -26,8 +26,26 @@ let paused = START_PAUSED;
 let t = 0;
 let startT = 0;          /* value of t at the chosen start date, for the (+ elapsed) readout */
 let lastTs = null;
-const SPEEDS = [0, 0.0000285, 0.0000570, 0.002738, 0.02738, 0.1369, 0.5476];
-let speedIdx = 3;
+/* Playback speed steps. "s" is simulated seconds per real second; SPEEDS is the same
+   thing in years per real second, which is what the animation loop adds to t. */
+const SPEED_STEPS = [
+  { label: 'Paused',    s: 0 },
+  { label: '1 sec/s',   s: 1 },
+  { label: '15 sec/s',  s: 15 },
+  { label: '30 sec/s',  s: 30 },
+  { label: '60 sec/s',  s: 60 },
+  { label: '90 sec/s',  s: 90 },
+  { label: '120 sec/s', s: 120 },
+  { label: '5 min/s',   s: 300 },
+  { label: '15 min/s',  s: 900 },
+  { label: '30 min/s',  s: 1800 },
+  { label: '1 day/s',   s: 86400 },
+  { label: '10 day/s',  s: 864000 },
+  { label: '50 day/s',  s: 4320000 },
+  { label: '200 day/s', s: 17280000 }
+];
+const SPEEDS = SPEED_STEPS.map(x => x.s / (365.25 * 86400));
+let speedIdx = SPEED_STEPS.findIndex(x => x.label === '1 day/s');   /* default speed */
 let bodyPositions = [];
 let phases = {};          /* starting orbital angle (radians) per body id, see computeDerived */
 

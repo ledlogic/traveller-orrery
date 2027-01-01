@@ -1,20 +1,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: system-ui, sans-serif; background: #111; color: #ccc; padding: 1.5rem; min-height: 100vh; }
   h1 { font-size: 18px; font-weight: 500; color: #eee; margin-bottom: 1rem; letter-spacing: 0.05em; }
-  #controls { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-  #controls label { font-size: 13px; color: #aaa; }
-  #controls select {
-    font-size: 13px; background: #222; color: #ddd;
-    border: 0.5px solid #444; border-radius: 6px; padding: 4px 8px; cursor: pointer;
-  }
-  #controls input[type=range] { width: 80px; accent-color: #a066cc; }
-  #controls button, #controls label.fileBtn {
-    font-size: 13px; background: transparent; color: #ddd;
-    border: 0.5px solid #555; border-radius: 6px; padding: 4px 12px; cursor: pointer;
-  }
-  #controls button:hover, #controls label.fileBtn:hover { background: #333; }
-  #controls input[type=file] { display: none; }
-  #speedLbl { font-size: 13px; color: #aaa; min-width: 36px; }
   canvas { display: block; border-radius: 8px; border: 0.5px solid #333; }
   #info {
     min-height: 52px; margin: 10px 0;
@@ -38,11 +24,6 @@
   @media (prefers-color-scheme: light) {
     body { background: #f4f4f0; color: #333; }
     h1 { color: #111; }
-    #controls label { color: #555; }
-    #controls select { background: #fff; color: #222; border-color: #ccc; }
-    #controls button, #controls label.fileBtn { color: #333; border-color: #bbb; }
-    #controls button:hover, #controls label.fileBtn:hover { background: #eee; }
-    #speedLbl { color: #555; }
     canvas { border-color: #ddd; }
     #info { background: #fff; border-color: #ddd; color: #333; }
     #info .name { color: #111; }
@@ -75,10 +56,8 @@
 .pcard .pyear { font-size: 12px; color: #888; display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .pcard .pyear input { width: 74px; font-size: 13px; background: #222; color: #ddd; border: 0.5px solid #444; border-radius: 6px; padding: 3px 6px; }
 .pcard .pyear .hint { color: #666; }
-#startCtl { display: inline-flex; gap: 8px; align-items: center; }
-#startCtl input { font-size: 13px; background: #222; color: #ddd; border: 0.5px solid #444; border-radius: 6px; padding: 3px 6px; }
 @media (prefers-color-scheme: light) {
-  .pcard .pyear input, #startCtl input { background: #fff; color: #222; border-color: #ccc; }
+  .pcard .pyear input { background: #fff; color: #222; border-color: #ccc; }
 }
 #pickTools { margin-top: 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 #pickFile { display: inline-block; color: #ddd; border: 0.5px solid #555; }
@@ -102,3 +81,68 @@
 .ver { margin-top: 10px; font-size: 11px; color: #555; }
 #picker .ver { margin-top: 24px; }
 @media (prefers-color-scheme: light) { .ver { color: #999; } }
+
+/* ── Control panel: a black cassette deck, in both light and dark mode ───────
+   Rectangular crisp keys, Play and Pause as separate latching keys in their
+   own recessed bay, and a lit readout for the speed. */
+#controls {
+  display: flex; gap: 10px 18px; flex-wrap: wrap; align-items: center;
+  margin-bottom: 12px; padding: 10px 14px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px),
+    linear-gradient(#2a2a2a, #121212 4px, #0a0a0a);
+  border: 1px solid #000; border-radius: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 0 #000, 0 4px 8px rgba(0,0,0,0.4);
+}
+#controls label {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #9a9a9a;
+}
+#controls button, #controls label.fileBtn {
+  position: relative; top: 0; cursor: pointer;
+  font: 600 11px/1 system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #d8d8d8; background: linear-gradient(#404040, #242424);
+  border: 1px solid #000; border-radius: 0; padding: 8px 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -1px 0 rgba(0,0,0,0.6), 0 2px 0 #000;
+}
+#controls button:hover, #controls label.fileBtn:hover { background: linear-gradient(#4a4a4a, #2c2c2c); }
+#controls button:active, #controls button.on {
+  top: 2px; color: #ffb240; background: linear-gradient(#1a1a1a, #282828);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.85), 0 0 0 #000;
+}
+#controls button:focus-visible { outline: 2px solid #ffb240; outline-offset: 2px; }
+#controls input[type=file] { display: none; }
+
+#transport {
+  display: inline-flex; gap: 12px; padding: 6px 8px;
+  background: #040404; border: 1px solid #000; border-radius: 0;
+  box-shadow: inset 0 2px 4px #000, 0 1px 0 rgba(255,255,255,0.07);
+}
+#transport button { width: 54px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+#transport svg { width: 16px; height: 16px; fill: currentColor; display: block; }
+
+#controls select, #controls input[type=number] {
+  font: 12px system-ui, sans-serif; color: #d8d8d8;
+  background: #060606; border: 1px solid #000; border-radius: 0; padding: 6px 8px;
+  box-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255,255,255,0.08);
+}
+#controls select {
+  cursor: pointer; -webkit-appearance: none; appearance: none; padding-right: 26px; color-scheme: dark;
+  background: #060606 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23b0b0b0'/%3E%3C/svg%3E") no-repeat right 9px center;
+}
+#controls select option { background: #111; color: #d8d8d8; }
+#startCtl { display: inline-flex; gap: 8px 10px; align-items: center; flex-wrap: wrap; }
+
+#controls input[type=range] { -webkit-appearance: none; appearance: none; width: 110px; height: 18px; background: transparent; cursor: pointer; }
+#controls input[type=range]::-webkit-slider-runnable-track { height: 4px; background: #040404; box-shadow: 0 0 0 1px #000, 0 1px 0 1px rgba(255,255,255,0.08); }
+#controls input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 18px; margin-top: -7px; background: linear-gradient(#d0d0d0, #8a8a8a); border: 1px solid #000; border-radius: 0; }
+#controls input[type=range]::-moz-range-track { height: 4px; background: #040404; box-shadow: 0 0 0 1px #000, 0 1px 0 1px rgba(255,255,255,0.08); }
+#controls input[type=range]::-moz-range-thumb { width: 8px; height: 16px; background: linear-gradient(#d0d0d0, #8a8a8a); border: 1px solid #000; border-radius: 0; }
+
+/* fixed width, so the keys to its right never move as the text changes */
+#speedLbl {
+  display: inline-block; width: 11ch; text-align: center; white-space: nowrap;
+  padding: 7px 8px; font: 12px/1 ui-monospace, Menlo, Consolas, monospace;
+  color: #ffb240; background: #140d02; border: 1px solid #000;
+  box-shadow: inset 0 1px 3px #000; text-shadow: 0 0 6px rgba(255,178,64,0.45);
+}

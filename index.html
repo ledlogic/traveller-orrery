@@ -25,12 +25,15 @@
 <h1 id="title">Traveller System Orrery</h1>
 
 <div id="controls">
+  <span id="transport" role="group" aria-label="Playback">
+    <button id="playBtn" class="key" type="button" title="Play" aria-label="Play" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8z"/></svg></button>
+    <button id="pauseBtn" class="key" type="button" title="Pause" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+  </span>
   <label>View:
     <select id="viewSel"></select>
   </label>
-  <label>Speed: <input type="range" id="speed" min="0" max="6" step="1" value="3"></label>
+  <label>Speed: <input type="range" id="speed" min="0" max="13" step="1" value="10"></label>
   <span id="speedLbl">1 day/s</span>
-  <button id="pauseBtn">Pause</button>
   <label class="fileBtn">Load system or generator export…
     <input type="file" id="sysFile" accept=".json,application/json">
   </label>

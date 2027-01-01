@@ -81,15 +81,27 @@ document.getElementById('viewSel').addEventListener('change', e => { view = e.ta
   if (!isNaN(lo)) skyObs.lon = lo;
   skyObs.name = skyObs.name || 'observer';
 }));
-document.getElementById('speed').addEventListener('input', e => {
+const speedSlider = document.getElementById('speed');
+speedSlider.min = 0;
+speedSlider.max = SPEED_STEPS.length - 1;
+speedSlider.value = speedIdx;
+document.getElementById('speedLbl').textContent = SPEED_STEPS[speedIdx].label;
+speedSlider.addEventListener('input', e => {
   speedIdx = +e.target.value;
-  const labels = ['Paused','15 min/s','30 min/s','1 day/s','10 day/s','50 day/s','200 day/s'];
-  document.getElementById('speedLbl').textContent = labels[speedIdx];
+  document.getElementById('speedLbl').textContent = SPEED_STEPS[speedIdx].label;
 });
+/* Cassette-style transport: Play and Pause are separate keys, and the one that
+   matches the current state is latched down (class "on"). Pause works as a
+   toggle, like a deck's pause key: press it again to release and resume. */
 function setPaused(p) {
   paused = p;
-  document.getElementById('pauseBtn').textContent = paused ? 'Play' : 'Pause';
+  const play = document.getElementById('playBtn'), pause = document.getElementById('pauseBtn');
+  play.classList.toggle('on', !paused);
+  pause.classList.toggle('on', paused);
+  play.setAttribute('aria-pressed', String(!paused));
+  pause.setAttribute('aria-pressed', String(paused));
 }
+document.getElementById('playBtn').addEventListener('click', () => setPaused(false));
 document.getElementById('pauseBtn').addEventListener('click', () => setPaused(!paused));
 /* Start state: START_PAUSED in core.js, overridden by ?paused=1 or ?paused=0 */
 (function () {
